@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- **BGRT boot theme: black login screen, white password field.** Under
+  greetd, Omarchy's boot splash and login screen take their colours from
+  whichever theme an administrator last switched to, so the firmware logo sat
+  on that theme's background and the password field took its foreground. The
+  playbook now also replaces their `SplashColors.qml` (in the boot image and
+  in omarchy-multiuser's greeter.d) with fixed colours, as the Plymouth and
+  SDDM themes had: black background, white field, lock, eye and dots, red
+  after a wrong password (`bgrt_splash_colors`).
+
 - Fixed: every run after the first failed in the user phase at fzf.fish
   (`'NoneType' object has no attribute 'startswith'`). ansible-core 2.22's
   git module looks for `refs/remotes/origin/HEAD` when updating a shallow

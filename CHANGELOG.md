@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **Releases for Omarchy 4.6.0-rc2**: omarchy-multiuser v0.17.0 (greetd
+  login and switch user, greeter overrides for the BGRT logo; needs
+  omarchy >= 4.6.0rc2), polkit-omarchy v0.5.0 (rc2's Cancel pill and
+  fingerprint setup label) and agents-omarchy at 7132953 (rc2's built-in;
+  Gemini's weekly limit now comes from Omarchy's own collector through agy,
+  so the AICode workaround is gone).
+
 - **BGRT boot theme under greetd** (Omarchy after 4.6): Omarchy's own boot
   splash and login screen replace Plymouth and SDDM, and take only colours
   from the theme. The playbook now builds a `Logo.qml` for this machine that

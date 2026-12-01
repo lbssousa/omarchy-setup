@@ -41,6 +41,17 @@
 # (bgrt_pacman_hook_path) restores omarchy-bgrt and rebuilds the boot
 # image right after.
 #
+# Omarchy after 4.6 replaces Plymouth and SDDM with its own boot splash
+# and greetd login screen: one Quickshell window (default/splash/ui/) that
+# takes only colours from the theme. There, instead of the Plymouth and
+# SDDM themes (whose selection and restore hook are removed), the playbook
+# builds a Logo.qml for this machine that draws the firmware logo at the
+# firmware's own x and y offset, with the small wordmark under the field,
+# and puts it in the boot image (an initcpio hook after omarchy-splash)
+# and at omarchy-multiuser's login screen (its greeter.d). Omarchy's own
+# login screen reads /usr/share/omarchy and keeps its wordmark, as does
+# the shell's startup cover on the way to the desktop.
+#
 # Both are rebuilt from /sys/firmware/acpi/bgrt/* on every run —
 # nothing here is a bundled binary asset, since the BGRT logo, its
 # size and its yoffset are specific to each machine's firmware.
@@ -55,7 +66,7 @@
 # state — no password field, which the real script only shows once
 # unlocking starts). It's a good approximation, not a pixel-identical
 # capture of the real screen at its actual resolution.
-- name: BGRT-derived boot theme (Omarchy desktop theme + standalone Plymouth and SDDM themes)
+- name: BGRT-derived boot theme (Omarchy desktop theme + Plymouth and SDDM themes, or the greetd splash's logo)
   hosts: localhost
   connection: local
   gather_facts: false
@@ -75,6 +86,17 @@
           there's nothing to build this theme from.
       when: not bgrt_image_stat.stat.exists
 
+    # Omarchy after 4.6 boots its own splash and logs in with greetd; before
+    # it, Plymouth and SDDM. Each gets its own themes below.
+    - name: Check whether Omarchy draws its own boot splash and login screen (greetd)
+      ansible.builtin.stat:
+        path: "{{ bgrt_splash_ui_probe }}"
+      register: bgrt_splash_ui_stat
+
+    - name: Set bgrt_greetd
+      ansible.builtin.set_fact:
+        bgrt_greetd: "{{ bgrt_splash_ui_stat.stat.exists }}"
+
   tasks:
     - name: Read the firmware logo's Y offset (keeps the boot transition seamless)
       ansible.builtin.command: "cat {{ bgrt_sysfs_yoffset }}"
@@ -84,6 +106,17 @@
     - name: Set bgrt_yoffset
       ansible.builtin.set_fact:
         bgrt_yoffset: "{{ bgrt_yoffset_read.stdout | trim | int }}"
+
+    # The Plymouth and SDDM themes centre the logo; the greetd splash's
+    # Logo.qml puts it exactly where the firmware did.
+    - name: Read the firmware logo's X offset
+      ansible.builtin.command: "cat {{ bgrt_sysfs_xoffset }}"
+      register: bgrt_xoffset_read
+      changed_when: false
+
+    - name: Set bgrt_xoffset
+      ansible.builtin.set_fact:
+        bgrt_xoffset: "{{ bgrt_xoffset_read.stdout | trim | int }}"
 
     - name: Create a scratch build directory
       ansible.builtin.tempfile:
@@ -124,6 +157,7 @@
     - name: Set the wordmark/entry dimensions used for layout
       ansible.builtin.set_fact:
         bgrt_wordmark_width_actual: "{{ bgrt_wordmark_size.stdout.split()[0] | int }}"
+        bgrt_wordmark_height_actual: "{{ bgrt_wordmark_size.stdout.split()[1] | int }}"
         bgrt_entry_width: "{{ bgrt_entry_height_read.stdout.split()[0] | int }}"
         bgrt_entry_height: "{{ bgrt_entry_height_read.stdout.split()[1] | int }}"
 
@@ -169,95 +203,282 @@
         mode: "0644"
       become: true
 
-    - name: Create the standalone Plymouth theme directory
-      ansible.builtin.file:
-        path: "{{ bgrt_plymouth_theme_dir }}"
-        state: directory
-        mode: "0755"
-      become: true
-
-    - name: Copy the stock Omarchy Plymouth assets that only need recoloring
-      ansible.builtin.copy:
-        src: "{{ bgrt_plymouth_stock_dir }}/{{ item }}"
-        dest: "{{ bgrt_plymouth_theme_dir }}/{{ item }}"
-        remote_src: true
-        mode: "0644"
-      loop:
-        - bullet.png
-        - entry.png
-        - lock.png
-        - progress_bar.png
-      become: true
-      register: bgrt_plymouth_recolor_assets
-
-    - name: Recolor the copied assets white (same recipe omarchy-plymouth-set uses per theme)
-      ansible.builtin.command: >-
-        magick {{ bgrt_plymouth_theme_dir }}/{{ item.item }} -channel RGB +level-colors "#ffffff","#ffffff"
-        {{ bgrt_plymouth_theme_dir }}/{{ item.item }}
-      loop: "{{ bgrt_plymouth_recolor_assets.results }}"
-      become: true
-      changed_when: true
-
-    - name: Copy the stock progress box (not recolored — already flat black/white)
-      ansible.builtin.copy:
-        src: "{{ bgrt_plymouth_stock_dir }}/progress_box.png"
-        dest: "{{ bgrt_plymouth_theme_dir }}/progress_box.png"
-        remote_src: true
-        mode: "0644"
-      become: true
-
-    - name: Install the Plymouth theme's logo (firmware logo)
-      ansible.builtin.copy:
-        src: "{{ bgrt_build.path }}/logo.png"
-        dest: "{{ bgrt_plymouth_theme_dir }}/logo.png"
-        remote_src: true
-        mode: "0644"
-      become: true
-
-    - name: Install the Plymouth theme's wordmark
-      ansible.builtin.copy:
-        src: "{{ bgrt_build.path }}/wordmark.png"
-        dest: "{{ bgrt_plymouth_theme_dir }}/wordmark.png"
-        remote_src: true
-        mode: "0644"
-      become: true
-
-    - name: Install the theme descriptor
-      ansible.builtin.copy:
-        src: omarchy-bgrt.plymouth
-        dest: "{{ bgrt_plymouth_theme_dir }}/omarchy-bgrt.plymouth"
-        mode: "0644"
-      become: true
-
-    - name: Install the boot script (black background, this machine's yoffset, wordmark)
-      ansible.builtin.template:
-        src: omarchy-bgrt.script.j2
-        dest: "{{ bgrt_plymouth_theme_dir }}/omarchy-bgrt.script"
-        mode: "0644"
-      become: true
-      register: bgrt_plymouth_script
-
-    - name: Check the current default Plymouth theme
-      ansible.builtin.command: plymouth-set-default-theme
-      register: bgrt_current_plymouth_theme
-      changed_when: false
-
-    # plymouthd starts in the initramfs and keeps running the copy of the
-    # script it found there, so a changed script needs a rebuild too.
-    - name: Set omarchy-bgrt as the default Plymouth theme and rebuild the initramfs
-      when: >-
-        bgrt_current_plymouth_theme.stdout | trim != bgrt_plymouth_theme_name
-        or bgrt_plymouth_script is changed
-      become: true
+    # ---------------------------------------------------------------- SDDM
+    # Omarchy up to 4.6: a Plymouth theme for the disk prompt and an SDDM
+    # theme for the login screen.
+    - name: Plymouth and SDDM themes (Omarchy with Plymouth and SDDM)
+      when: not bgrt_greetd
       block:
-        - name: "plymouth-set-default-theme {{ bgrt_plymouth_theme_name }}"
-          ansible.builtin.command: "plymouth-set-default-theme {{ bgrt_plymouth_theme_name }}"
+        - name: Create the standalone Plymouth theme directory
+          ansible.builtin.file:
+            path: "{{ bgrt_plymouth_theme_dir }}"
+            state: directory
+            mode: "0755"
+          become: true
+
+        - name: Copy the stock Omarchy Plymouth assets that only need recoloring
+          ansible.builtin.copy:
+            src: "{{ bgrt_plymouth_stock_dir }}/{{ item }}"
+            dest: "{{ bgrt_plymouth_theme_dir }}/{{ item }}"
+            remote_src: true
+            mode: "0644"
+          loop:
+            - bullet.png
+            - entry.png
+            - lock.png
+            - progress_bar.png
+          become: true
+          register: bgrt_plymouth_recolor_assets
+
+        - name: Recolor the copied assets white (same recipe omarchy-plymouth-set uses per theme)
+          ansible.builtin.command: >-
+            magick {{ bgrt_plymouth_theme_dir }}/{{ item.item }} -channel RGB +level-colors "#ffffff","#ffffff"
+            {{ bgrt_plymouth_theme_dir }}/{{ item.item }}
+          loop: "{{ bgrt_plymouth_recolor_assets.results }}"
+          become: true
           changed_when: true
 
-        # omarchy-boot-rebuild (Omarchy's systemd-boot work, omacom/omarchy
-        # #19667) rebuilds the images of whichever loader boots the machine,
-        # Limine or systemd-boot; before it ships, Limine's own tool.
+        - name: Copy the stock progress box (not recolored — already flat black/white)
+          ansible.builtin.copy:
+            src: "{{ bgrt_plymouth_stock_dir }}/progress_box.png"
+            dest: "{{ bgrt_plymouth_theme_dir }}/progress_box.png"
+            remote_src: true
+            mode: "0644"
+          become: true
+
+        - name: Install the Plymouth theme's logo (firmware logo)
+          ansible.builtin.copy:
+            src: "{{ bgrt_build.path }}/logo.png"
+            dest: "{{ bgrt_plymouth_theme_dir }}/logo.png"
+            remote_src: true
+            mode: "0644"
+          become: true
+
+        - name: Install the Plymouth theme's wordmark
+          ansible.builtin.copy:
+            src: "{{ bgrt_build.path }}/wordmark.png"
+            dest: "{{ bgrt_plymouth_theme_dir }}/wordmark.png"
+            remote_src: true
+            mode: "0644"
+          become: true
+
+        - name: Install the theme descriptor
+          ansible.builtin.copy:
+            src: omarchy-bgrt.plymouth
+            dest: "{{ bgrt_plymouth_theme_dir }}/omarchy-bgrt.plymouth"
+            mode: "0644"
+          become: true
+
+        - name: Install the boot script (black background, this machine's yoffset, wordmark)
+          ansible.builtin.template:
+            src: omarchy-bgrt.script.j2
+            dest: "{{ bgrt_plymouth_theme_dir }}/omarchy-bgrt.script"
+            mode: "0644"
+          become: true
+          register: bgrt_plymouth_script
+
+        - name: Check the current default Plymouth theme
+          ansible.builtin.command: plymouth-set-default-theme
+          register: bgrt_current_plymouth_theme
+          changed_when: false
+
+        # plymouthd starts in the initramfs and keeps running the copy of the
+        # script it found there, so a changed script needs a rebuild too.
+        - name: Set omarchy-bgrt as the default Plymouth theme and rebuild the initramfs
+          when: >-
+            bgrt_current_plymouth_theme.stdout | trim != bgrt_plymouth_theme_name
+            or bgrt_plymouth_script is changed
+          become: true
+          block:
+            - name: "plymouth-set-default-theme {{ bgrt_plymouth_theme_name }}"
+              ansible.builtin.command: "plymouth-set-default-theme {{ bgrt_plymouth_theme_name }}"
+              changed_when: true
+
+            # omarchy-boot-rebuild (Omarchy's systemd-boot work, omacom/omarchy
+            # #19667) rebuilds the images of whichever loader boots the machine,
+            # Limine or systemd-boot; before it ships, Limine's own tool.
+            - name: Rebuild the boot images (omarchy-boot-rebuild, else limine-mkinitcpio, else mkinitcpio -P)
+              ansible.builtin.shell: >-
+                if command -v omarchy-boot-rebuild >/dev/null 2>&1; then
+                  omarchy-boot-rebuild
+                elif command -v limine-mkinitcpio >/dev/null 2>&1; then
+                  limine-mkinitcpio
+                else
+                  mkinitcpio -P
+                fi
+              changed_when: true
+
+        # omarchy-settings' install scriptlet rewrites plymouthd.conf from
+        # its etc-overrides (Theme=omarchy) on every upgrade; this hook puts
+        # the theme back right after, in the same pacman run.
+        - name: Install the script that restores the Plymouth theme
+          ansible.builtin.template:
+            src: omarchy-bgrt-plymouth-restore.sh.j2
+            dest: "{{ bgrt_plymouth_restore_bin }}"
+            mode: "0755"
+          become: true
+
+        - name: Create /etc/pacman.d/hooks
+          ansible.builtin.file:
+            path: "{{ bgrt_pacman_hook_path | dirname }}"
+            state: directory
+            mode: "0755"
+          become: true
+
+        - name: Install the pacman hook that restores it after an omarchy-settings upgrade
+          ansible.builtin.template:
+            src: omarchy-bgrt-plymouth.hook.j2
+            dest: "{{ bgrt_pacman_hook_path }}"
+            mode: "0644"
+          become: true
+
+        # SDDM greeter: same layout as the Plymouth script, so the screen the
+        # disk prompt left is the one the login password goes into. Its white
+        # field, lock and bullet are the Plymouth theme's own, copied over.
+        - name: Create the SDDM theme directory
+          ansible.builtin.file:
+            path: "{{ bgrt_sddm_theme_dir }}"
+            state: directory
+            mode: "0755"
+          become: true
+
+        - name: Install the SDDM theme's QML and metadata
+          ansible.builtin.copy:
+            src: "omarchy-bgrt-sddm/{{ item }}"
+            dest: "{{ bgrt_sddm_theme_dir }}/{{ item }}"
+            mode: "0644"
+          loop:
+            - Main.qml
+            - metadata.desktop
+            - Password.js
+            - Power.js
+            - Strings.js
+          become: true
+
+        - name: Install the SDDM theme config (this machine's yoffset)
+          ansible.builtin.template:
+            src: omarchy-bgrt-sddm-theme.conf.j2
+            dest: "{{ bgrt_sddm_theme_dir }}/theme.conf"
+            mode: "0644"
+          become: true
+
+        - name: Copy the logo, wordmark and white field assets from the Plymouth theme
+          ansible.builtin.copy:
+            src: "{{ bgrt_plymouth_theme_dir }}/{{ item }}"
+            dest: "{{ bgrt_sddm_theme_dir }}/{{ item }}"
+            remote_src: true
+            mode: "0644"
+          loop:
+            - logo.png
+            - wordmark.png
+            - entry.png
+            - lock.png
+            - bullet.png
+          become: true
+
+        - name: Build the failed-login variants (field, lock and bullets in the theme's red)
+          ansible.builtin.command: >-
+            magick {{ bgrt_plymouth_stock_dir }}/{{ item }}.png -channel RGB
+            +level-colors "{{ bgrt_sddm_failed_color }}","{{ bgrt_sddm_failed_color }}"
+            {{ bgrt_sddm_theme_dir }}/{{ item }}-failed.png
+          loop:
+            - entry
+            - lock
+            - bullet
+          become: true
+          changed_when: true
+
+        # The Plymouth preview shows the idle boot (no field); this one shows
+        # the field and lock as the greeter does, at omarchy-bgrt.script's
+        # offsets on the same 1920x1080 canvas.
+        - name: Render the SDDM theme preview
+          vars:
+            _entry_x: "{{ ((bgrt_preview_width - bgrt_entry_width | int) / 2) | int }}"
+            _entry_y: "{{ bgrt_yoffset | int + bgrt_logo_height | int + bgrt_entry_gap_above }}"
+            _lock_h: "{{ (bgrt_entry_height | int * 0.8) | round | int }}"
+            _lock_w: "{{ (bgrt_entry_height | int * 0.8 * 84 / 96) | round | int }}"
+          ansible.builtin.command: >-
+            magick {{ bgrt_build.path }}/preview-unlock.png
+            {{ bgrt_sddm_theme_dir }}/entry.png
+            -geometry +{{ _entry_x }}+{{ _entry_y }} -composite
+            ( {{ bgrt_sddm_theme_dir }}/lock.png -resize {{ _lock_w }}x{{ _lock_h }}! )
+            -geometry +{{ _entry_x | int - _lock_w | int - 15 }}+{{ _entry_y | int + ((bgrt_entry_height | int - _lock_h | int) / 2) | int }} -composite
+            {{ bgrt_sddm_theme_dir }}/preview.png
+          become: true
+          changed_when: true
+
+        # Takes effect at the next login screen; sddm is never restarted from
+        # under the open session.
+        - name: Select the SDDM theme
+          ansible.builtin.template:
+            src: omarchy-bgrt-sddm.conf.j2
+            dest: "{{ bgrt_sddm_conf_path }}"
+            mode: "0644"
+          become: true
+
+        # It sorted before zz-omarchy-multiuser.conf, so it would be overridden.
+        - name: Remove the SDDM theme selection from its old place
+          ansible.builtin.file:
+            path: "{{ bgrt_sddm_old_conf_path }}"
+            state: absent
+          become: true
+
+    # -------------------------------------------------------------- greetd
+    # Omarchy after 4.6: its boot splash and greetd login screen are one
+    # window (default/splash/ui/Splash.qml) taking only colours from the theme.
+    # Its Logo.qml is swapped for one that draws the firmware logo where the
+    # firmware did: into the boot image by an initcpio hook that runs after
+    # omarchy-splash, and at omarchy-multiuser's login screen through its
+    # greeter.d. Omarchy's own login screen, without omarchy-multiuser, can't
+    # take it. The startup cover between them and the desktop is the shell's
+    # and keeps Omarchy's wordmark.
+    - name: Boot splash and login screen logo (Omarchy with greetd)
+      when: bgrt_greetd
+      become: true
+      block:
+        - name: Create the splash logo directory
+          ansible.builtin.file:
+            path: "{{ bgrt_splash_dir }}"
+            state: directory
+            mode: "0755"
+
+        - name: Install the firmware logo and the small wordmark for the splash
+          ansible.builtin.copy:
+            src: "{{ bgrt_build.path }}/{{ item.src }}"
+            dest: "{{ bgrt_splash_dir }}/{{ item.dest }}"
+            remote_src: true
+            mode: "0644"
+          loop:
+            - { src: logo.png, dest: bgrt-logo.png }
+            - { src: wordmark.png, dest: bgrt-wordmark.png }
+          register: bgrt_splash_images
+
+        - name: Install the splash's Logo.qml (this machine's yoffset and logo size)
+          ansible.builtin.template:
+            src: omarchy-bgrt-splash-Logo.qml.j2
+            dest: "{{ bgrt_splash_dir }}/Logo.qml"
+            mode: "0644"
+          register: bgrt_splash_logo
+
+        - name: Install the initcpio hook that puts them in the boot image
+          ansible.builtin.template:
+            src: omarchy-bgrt-splash-initcpio-install.j2
+            dest: "{{ bgrt_splash_hook_path }}"
+            mode: "0644"
+          register: bgrt_splash_hook
+
+        - name: Add the hook after omarchy-splash (mkinitcpio.conf.d)
+          ansible.builtin.template:
+            src: omarchy-bgrt-splash-mkinitcpio.conf.j2
+            dest: "{{ bgrt_splash_mkinitcpio_conf }}"
+            mode: "0644"
+          register: bgrt_splash_conf
+
+        # Same as the Plymouth theme's: the image carries copies.
         - name: Rebuild the boot images (omarchy-boot-rebuild, else limine-mkinitcpio, else mkinitcpio -P)
+          when: >-
+            bgrt_splash_images is changed or bgrt_splash_logo is changed
+            or bgrt_splash_hook is changed or bgrt_splash_conf is changed
           ansible.builtin.shell: >-
             if command -v omarchy-boot-rebuild >/dev/null 2>&1; then
               omarchy-boot-rebuild
@@ -268,120 +489,63 @@
             fi
           changed_when: true
 
-    # omarchy-settings' install scriptlet rewrites plymouthd.conf from
-    # its etc-overrides (Theme=omarchy) on every upgrade; this hook puts
-    # the theme back right after, in the same pacman run.
-    - name: Install the script that restores the Plymouth theme
-      ansible.builtin.template:
-        src: omarchy-bgrt-plymouth-restore.sh.j2
-        dest: "{{ bgrt_plymouth_restore_bin }}"
-        mode: "0755"
-      become: true
+        - name: Look for omarchy-multiuser's login screen
+          ansible.builtin.stat:
+            path: "{{ bgrt_multiuser_greeter_probe }}"
+          register: bgrt_multiuser_greeter
 
-    - name: Create /etc/pacman.d/hooks
-      ansible.builtin.file:
-        path: "{{ bgrt_pacman_hook_path | dirname }}"
-        state: directory
-        mode: "0755"
-      become: true
+        # Read by the greeter user, at the next login screen.
+        - name: Give omarchy-multiuser's login screen the same logo
+          when: bgrt_multiuser_greeter.stat.exists
+          block:
+            - name: "Create {{ bgrt_multiuser_greeter_dir }}"
+              ansible.builtin.file:
+                path: "{{ bgrt_multiuser_greeter_dir }}"
+                state: directory
+                mode: "0755"
 
-    - name: Install the pacman hook that restores it after an omarchy-settings upgrade
-      ansible.builtin.template:
-        src: omarchy-bgrt-plymouth.hook.j2
-        dest: "{{ bgrt_pacman_hook_path }}"
-        mode: "0644"
-      become: true
+            - name: Copy the splash's Logo.qml and images there
+              ansible.builtin.copy:
+                src: "{{ bgrt_splash_dir }}/{{ item }}"
+                dest: "{{ bgrt_multiuser_greeter_dir }}/{{ item }}"
+                remote_src: true
+                mode: "0644"
+              loop:
+                - Logo.qml
+                - bgrt-logo.png
+                - bgrt-wordmark.png
 
-    # SDDM greeter: same layout as the Plymouth script, so the screen the
-    # disk prompt left is the one the login password goes into. Its white
-    # field, lock and bullet are the Plymouth theme's own, copied over.
-    - name: Create the SDDM theme directory
-      ansible.builtin.file:
-        path: "{{ bgrt_sddm_theme_dir }}"
-        state: directory
-        mode: "0755"
-      become: true
+        - name: Say Omarchy's own login screen keeps its logo
+          when: not bgrt_multiuser_greeter.stat.exists
+          ansible.builtin.debug:
+            msg: >-
+              Omarchy's own login screen draws its files from
+              /usr/share/omarchy and can't take the firmware logo; the boot
+              splash has it. omarchy-multiuser's login screen can.
 
-    - name: Install the SDDM theme's QML and metadata
-      ansible.builtin.copy:
-        src: "omarchy-bgrt-sddm/{{ item }}"
-        dest: "{{ bgrt_sddm_theme_dir }}/{{ item }}"
-        mode: "0644"
-      loop:
-        - Main.qml
-        - metadata.desktop
-        - Password.js
-        - Power.js
-        - Strings.js
-      become: true
+        # Retire what the Plymouth and SDDM themes left: Plymouth now only
+        # draws the shutdown screen, which Omarchy fades into from its own
+        # "omarchy" theme, and SDDM is gone.
+        - name: Remove the SDDM theme selection and the Plymouth restore hook
+          ansible.builtin.file:
+            path: "{{ item }}"
+            state: absent
+          loop:
+            - "{{ bgrt_sddm_conf_path }}"
+            - "{{ bgrt_sddm_old_conf_path }}"
+            - "{{ bgrt_pacman_hook_path }}"
+            - "{{ bgrt_plymouth_restore_bin }}"
 
-    - name: Install the SDDM theme config (this machine's yoffset)
-      ansible.builtin.template:
-        src: omarchy-bgrt-sddm-theme.conf.j2
-        dest: "{{ bgrt_sddm_theme_dir }}/theme.conf"
-        mode: "0644"
-      become: true
+        - name: Check the current default Plymouth theme
+          ansible.builtin.command: plymouth-set-default-theme
+          register: bgrt_greetd_plymouth_theme
+          changed_when: false
+          failed_when: false
 
-    - name: Copy the logo, wordmark and white field assets from the Plymouth theme
-      ansible.builtin.copy:
-        src: "{{ bgrt_plymouth_theme_dir }}/{{ item }}"
-        dest: "{{ bgrt_sddm_theme_dir }}/{{ item }}"
-        remote_src: true
-        mode: "0644"
-      loop:
-        - logo.png
-        - wordmark.png
-        - entry.png
-        - lock.png
-        - bullet.png
-      become: true
-
-    - name: Build the failed-login variants (field, lock and bullets in the theme's red)
-      ansible.builtin.command: >-
-        magick {{ bgrt_plymouth_stock_dir }}/{{ item }}.png -channel RGB
-        +level-colors "{{ bgrt_sddm_failed_color }}","{{ bgrt_sddm_failed_color }}"
-        {{ bgrt_sddm_theme_dir }}/{{ item }}-failed.png
-      loop:
-        - entry
-        - lock
-        - bullet
-      become: true
-      changed_when: true
-
-    # The Plymouth preview shows the idle boot (no field); this one shows
-    # the field and lock as the greeter does, at omarchy-bgrt.script's
-    # offsets on the same 1920x1080 canvas.
-    - name: Render the SDDM theme preview
-      vars:
-        _entry_x: "{{ ((bgrt_preview_width - bgrt_entry_width | int) / 2) | int }}"
-        _entry_y: "{{ bgrt_yoffset | int + bgrt_logo_height | int + bgrt_entry_gap_above }}"
-        _lock_h: "{{ (bgrt_entry_height | int * 0.8) | round | int }}"
-        _lock_w: "{{ (bgrt_entry_height | int * 0.8 * 84 / 96) | round | int }}"
-      ansible.builtin.command: >-
-        magick {{ bgrt_build.path }}/preview-unlock.png
-        {{ bgrt_sddm_theme_dir }}/entry.png
-        -geometry +{{ _entry_x }}+{{ _entry_y }} -composite
-        ( {{ bgrt_sddm_theme_dir }}/lock.png -resize {{ _lock_w }}x{{ _lock_h }}! )
-        -geometry +{{ _entry_x | int - _lock_w | int - 15 }}+{{ _entry_y | int + ((bgrt_entry_height | int - _lock_h | int) / 2) | int }} -composite
-        {{ bgrt_sddm_theme_dir }}/preview.png
-      become: true
-      changed_when: true
-
-    # Takes effect at the next login screen; sddm is never restarted from
-    # under the open session.
-    - name: Select the SDDM theme
-      ansible.builtin.template:
-        src: omarchy-bgrt-sddm.conf.j2
-        dest: "{{ bgrt_sddm_conf_path }}"
-        mode: "0644"
-      become: true
-
-    # It sorted before zz-omarchy-multiuser.conf, so it would be overridden.
-    - name: Remove the SDDM theme selection from its old place
-      ansible.builtin.file:
-        path: "{{ bgrt_sddm_old_conf_path }}"
-        state: absent
-      become: true
+        - name: Give Plymouth's shutdown screen back to Omarchy's theme
+          when: bgrt_greetd_plymouth_theme.stdout | default('') | trim == bgrt_plymouth_theme_name
+          ansible.builtin.command: plymouth-set-default-theme omarchy
+          changed_when: true
 
     - name: Clean up the scratch build directory
       ansible.builtin.file:

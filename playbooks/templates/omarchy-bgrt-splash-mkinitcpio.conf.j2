@@ -1,0 +1,9 @@
+# Managed by playbooks/system/bgrt-theme.yml.
+#
+# mkinitcpio sources the drop-ins in name order after Omarchy's HOOKS baseline
+# (00-omarchy-hooks.conf); this one adds {{ bgrt_splash_hook_name }} after
+# omarchy-splash, whose Logo.qml it replaces in the image. A machine whose
+# baseline has no omarchy-splash (Apple Silicon keeps Plymouth) gets nothing.
+if [[ " ${HOOKS[*]} " == *" omarchy-splash "* && " ${HOOKS[*]} " != *" {{ bgrt_splash_hook_name }} "* ]]; then
+  HOOKS+=({{ bgrt_splash_hook_name }})
+fi

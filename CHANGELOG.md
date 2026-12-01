@@ -2,9 +2,11 @@
 
 ## Unreleased
 
-- **Login screen scale under greetd** (`text-size`): pinned again, now
-  through omarchy-multiuser's `greeter.d/hyprland.lua` (needs the
-  omarchy-multiuser release that runs it); the SDDM files are removed.
+- **omarchy-multiuser v0.18.0** (was v0.17.0): the login screen's Hyprland
+  runs an administrator's `greeter.d/hyprland.lua`.
+- **Login screen scale under greetd** (`text-size`): pinned again, through
+  that `hyprland.lua` (omarchy-multiuser 0.18.0 on); the SDDM files are
+  removed.
 - `bgrt-theme` no longer carries the Plymouth and SDDM themes of Omarchy
   4.5; it removes their leftovers, theme directories included.
 - omarchy-multiuser's SDDM watchers (`omarchy-mu-sddm-guard.path`,

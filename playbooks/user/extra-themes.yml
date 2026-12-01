@@ -415,7 +415,6 @@
         repo: "{{ item.repo }}"
         dest: "{{ extra_themes_dir }}/{{ item.name }}"
         version: "{{ item.ref }}"
-        depth: 1
         force: true
       loop: "{{ extra_themes | selectattr('feature', 'in', features | dict2items | selectattr('value') | map(attribute='key') | list) | list }}"
       loop_control:

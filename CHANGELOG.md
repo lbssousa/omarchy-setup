@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Fixed: every run after the first failed in the user phase at fzf.fish
+  (`'NoneType' object has no attribute 'startswith'`). ansible-core 2.22's
+  git module looks for `refs/remotes/origin/HEAD` when updating a shallow
+  checkout (`depth: 1`) of a tag, and a shallow tag clone has none. The
+  fzf.fish, extra theme and Arch openssh checkouts are now full clones.
+
 - **Releases for Omarchy 4.6.0-rc2**: omarchy-multiuser v0.17.0 (greetd
   login and switch user, greeter overrides for the BGRT logo; needs
   omarchy >= 4.6.0rc2), polkit-omarchy v0.5.0 (rc2's Cancel pill and

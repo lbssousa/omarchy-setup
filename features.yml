@@ -88,7 +88,7 @@ features:
   - id: omarchy-multiuser
     group: accounts
     title: omarchy-multiuser
-    effect: adds forks of Omarchy's single-owner tools (a LUKS key per person that picks them at boot, a password-only greeter, per-user FIDO2/fingerprint, migrations, child accounts and blocked apps); modifies SDDM (autologin only for whoever unlocked the disk, greeter scale 100%) and the initramfs
+    effect: adds forks of Omarchy's single-owner tools (a LUKS key per person that picks them at boot, a password-only greeter, per-user FIDO2/fingerprint, migrations, child accounts and blocked apps); modifies the greetd login screen (a password that finds the account, one automatic login for whoever unlocked the disk) and the initramfs
     phases: [system, user]
     default: false
     revert: false
@@ -485,7 +485,7 @@ features:
   - id: bgrt-theme
     group: extras
     title: BGRT boot theme
-    effect: adds an Omarchy theme from the firmware logo, and puts that logo on the boot splash and the login screen (Plymouth and SDDM themes, or, under greetd, Omarchy's splash and omarchy-multiuser's login screen), on black with a white password field whatever theme anyone picked
+    effect: adds an Omarchy theme from the firmware logo, and puts that logo on Omarchy's boot splash and omarchy-multiuser's login screen, on black with a white password field whatever theme anyone picked
     phases: [system, user]
     default: false
     revert: false

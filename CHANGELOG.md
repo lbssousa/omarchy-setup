@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+- **omarchy-multiuser v0.18.0** (was v0.17.0): the login screen's Hyprland
+  runs an administrator's `greeter.d/hyprland.lua`.
+- **Login screen scale under greetd** (`text-size`): pinned again, through
+  that `hyprland.lua` (omarchy-multiuser 0.18.0 on); the SDDM files are
+  removed.
+- `bgrt-theme` no longer carries the Plymouth and SDDM themes of Omarchy
+  4.5; it removes their leftovers, theme directories included.
+- omarchy-multiuser's SDDM watchers (`omarchy-mu-sddm-guard.path`,
+  `omarchy-mu-sddm-sync.path`), which do nothing under greetd, are turned
+  off.
+- Removed `playbooks/system/sddm.yml`: Omarchy 4.6 logs in with greetd, and
+  omarchy-multiuser starts it with its own configuration. The play only
+  checked for the multi-user SDDM theme and ran `omarchy-mu-sddm-guard` to
+  drop SDDM's `autologin.conf`, which greetd doesn't read.
+
 - **fingerprint-omarchy 1.0.0** (was 0.3.0): a fork of Omarchy 4.6's
   fingerprint panel that takes its place, so Setup › Security › Fingerprint
   and the first-run invitation open it with no menu override (the one earlier

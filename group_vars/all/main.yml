@@ -638,17 +638,18 @@ shared_checkout_dir: /opt/omarchy-setup
 # release. omarchy_multiuser_repo may also be a local checkout (with the tag in
 # it) before the repository is published.
 omarchy_multiuser_repo: https://github.com/lbssousa/omarchy-multiuser.git
-omarchy_multiuser_ref: v0.17.0
+omarchy_multiuser_ref: v0.18.0
 omarchy_multiuser_checkout_dir: "{{ target_home }}/src/omarchy-multiuser"
 omarchy_multiuser_verify_commit: false
 omarchy_multiuser_signing_keys: "{{ omapin_signing_keys }}"
 omarchy_multiuser_package: omarchy-multiuser
 # System units the package ships but leaves for this play to enable.
 omarchy_multiuser_path_units:
+  - omarchy-mu-apply-lock.path
+# The package's SDDM watchers, which do nothing under greetd: turned off.
+omarchy_multiuser_sddm_path_units:
   - omarchy-mu-sddm-guard.path
   - omarchy-mu-sddm-sync.path
-  - omarchy-mu-apply-lock.path
-omarchy_multiuser_theme: omarchy-multiuser
 
 # openssh with askpass touch notifications (playbooks/system/openssh-askpass.yml)
 # — Arch's openssh rebuilt with files/openssh/askpass-notify.patch.
@@ -896,10 +897,10 @@ secureboot_systemd_boot_efi: /usr/lib/systemd/boot/efi/systemd-bootx64.efi
 secureboot_fallback_efi: BOOTX64.EFI
 
 # BGRT-derived boot theme (playbooks/{system,user}/bgrt-theme.yml — not part of
-# `just setup`, run explicitly). Builds an Omarchy desktop theme and a
-# standalone Plymouth theme, both derived from this machine's own UEFI
-# BGRT boot logo (/sys/firmware/acpi/bgrt/*), so the same picture stays
-# on screen from firmware through Plymouth to the Hyprlock lock screen.
+# `just setup`, run explicitly). Builds an Omarchy desktop theme and the boot
+# splash's and login screen's look from this machine's own UEFI BGRT boot logo
+# (/sys/firmware/acpi/bgrt/*), so the same picture stays on screen from the
+# firmware to the login screen.
 bgrt_sysfs_dir: /sys/firmware/acpi/bgrt
 bgrt_sysfs_image: "{{ bgrt_sysfs_dir }}/image"
 bgrt_sysfs_yoffset: "{{ bgrt_sysfs_dir }}/yoffset"
@@ -908,42 +909,21 @@ bgrt_omarchy_theme_name: bgrt
 bgrt_omarchy_theme_dir: "{{ target_home }}/.config/omarchy/themes/{{ bgrt_omarchy_theme_name }}"
 # Where the system phase builds the Omarchy theme for every user to copy.
 bgrt_shared_theme_dir: "/usr/local/share/omarchy-setup/themes/{{ bgrt_omarchy_theme_name }}"
-bgrt_plymouth_theme_name: omarchy-bgrt
-bgrt_plymouth_theme_dir: "/usr/share/plymouth/themes/{{ bgrt_plymouth_theme_name }}"
-# pacman hook that puts the theme back after an omarchy-settings upgrade
-# resets plymouthd.conf to Theme=omarchy (its etc-overrides), and the
-# script it runs.
-bgrt_pacman_hook_path: /etc/pacman.d/hooks/95-omarchy-bgrt-plymouth.hook
-bgrt_plymouth_restore_bin: /usr/local/bin/omarchy-bgrt-plymouth-restore
-# The stock "omarchy" Plymouth theme template Omarchy itself ships —
-# read-only source for the assets that just need recoloring.
+# Omarchy's own boot logo and password field images — read-only sources for
+# the small wordmark and the preview's layout.
 bgrt_plymouth_stock_dir: /usr/share/omarchy/default/plymouth
 bgrt_wordmark_width: 320
-# Gaps around the (hidden, until unlocking starts) password entry
-# field, same values omarchy-bgrt.script itself uses to place the
-# entry field below the logo and the wordmark below the entry field.
+# Gaps between the logo, the password field and the wordmark in the preview.
 bgrt_entry_gap_above: 40
 bgrt_entry_gap_below: 30
-# Style > Unlock menu preview canvas — same size every Omarchy theme's
-# own preview-unlock.png uses.
+# The theme's preview canvas.
 bgrt_preview_width: 1920
 bgrt_preview_height: 1080
-# Standalone SDDM greeter theme built alongside it, laid out like
-# omarchy-bgrt.script, and the sddm.conf.d drop-in that selects it.
-bgrt_sddm_theme_name: omarchy-bgrt
-bgrt_sddm_theme_dir: "/usr/share/sddm/themes/{{ bgrt_sddm_theme_name }}"
-bgrt_sddm_conf_path: /etc/sddm.conf.d/zz-omarchy-setup-bgrt.conf
-# Where earlier versions put it, before it sorted after omarchy-multiuser's.
-bgrt_sddm_old_conf_path: /etc/sddm.conf.d/zz-omarchy-bgrt.conf
-# Password field, lock and bullets after a failed login: the theme's red
-# (playbooks/files/bgrt-colors.toml).
-bgrt_sddm_failed_color: "#ff5555"
-# Omarchy after 4.6 (greetd): the boot splash and the login screen are
-# Omarchy's own window, where the logo and the colours can be swapped. A
-# Logo.qml built for this machine, with its images, and a SplashColors.qml with
-# fixed colours, kept here; an initcpio hook copies them into the boot image
-# after omarchy-splash, and omarchy-multiuser's login screen copies them from
-# its greeter.d.
+# The boot splash and the login screen are Omarchy's own window, where the
+# logo and the colours can be swapped. A Logo.qml built for this machine, with
+# its images, and a SplashColors.qml with fixed colours, kept here; an initcpio
+# hook copies them into the boot image after omarchy-splash, and
+# omarchy-multiuser's login screen copies them from its greeter.d.
 bgrt_splash_ui_probe: /usr/share/omarchy/default/splash/ui/Splash.qml
 bgrt_splash_dir: /usr/local/share/omarchy-setup/bgrt-splash
 bgrt_splash_hook_name: omarchy-setup-bgrt-splash
@@ -953,12 +933,23 @@ bgrt_multiuser_greeter_probe: /usr/share/omarchy-multiuser/greeter/greeter
 bgrt_multiuser_greeter_dir: /etc/omarchy-multiuser/greeter.d
 # The splash's and login screen's colours, whatever theme anyone has: black
 # behind the firmware logo, the password field white, red after a wrong
-# password (the Plymouth and SDDM themes' bgrt_sddm_failed_color).
+# password (the theme's red, playbooks/files/bgrt-colors.toml).
 bgrt_splash_colors:
   background: "#000000"
   foreground: "#ffffff"
   accent: "#ffffff"
-  error: "{{ bgrt_sddm_failed_color }}"
+  error: "#ff5555"
+# What the Plymouth and SDDM themes of Omarchy 4.5 left, which the play
+# removes: the two themes, the sddm.conf.d drop-in that selected the SDDM one
+# (and where earlier versions put it), and the pacman hook, with its script,
+# that restored the Plymouth one after omarchy-settings upgrades.
+bgrt_plymouth_theme_name: omarchy-bgrt
+bgrt_plymouth_theme_dir: "/usr/share/plymouth/themes/{{ bgrt_plymouth_theme_name }}"
+bgrt_sddm_theme_dir: /usr/share/sddm/themes/omarchy-bgrt
+bgrt_sddm_conf_path: /etc/sddm.conf.d/zz-omarchy-setup-bgrt.conf
+bgrt_sddm_old_conf_path: /etc/sddm.conf.d/zz-omarchy-bgrt.conf
+bgrt_pacman_hook_path: /etc/pacman.d/hooks/95-omarchy-bgrt-plymouth.hook
+bgrt_plymouth_restore_bin: /usr/local/bin/omarchy-bgrt-plymouth-restore
 
 # Hyprland scrolling-layout column resize step (playbooks/{system,user}/desktop.yml).
 hypr_scrolling_colresize_step: 0.1
@@ -1023,18 +1014,21 @@ omarchy_monitor_scale: 1.0
 # hl.env("GDK_SCALE", ...).
 omarchy_gdk_scale: "{{ omarchy_monitor_scale | float | round | int }}"
 
-# Monitor scale of the SDDM greeter (playbooks/system/desktop.yml, feature
+# Monitor scale of the login screen (playbooks/system/desktop.yml, feature
 # text-size). Separate from omarchy_monitor_scale, which users can set for
 # themselves in users/$USER.yml: the login screen is shared by everyone on the
 # machine.
 omarchy_greeter_monitor_scale: 1.0
 
-# The SDDM greeter's own Hyprland config (playbooks/system/desktop.yml),
-# which runs Omarchy's and pins the scale to omarchy_greeter_monitor_scale, and the
-# sddm.conf.d drop-in that selects it (sorts after Omarchy's 10-wayland.conf).
-sddm_greeter_stock_hyprland_config: /usr/share/sddm/hyprland.lua
-sddm_greeter_hyprland_config: /usr/local/share/omarchy-setup/sddm/hyprland.lua
-sddm_greeter_conf_path: /etc/sddm.conf.d/20-omarchy-setup-greeter-scale.conf
+# omarchy-multiuser's login screen, and the directory whose hyprland.lua its
+# Hyprland runs (playbooks/system/desktop.yml writes the monitor rule there).
+greeter_multiuser_probe: /usr/share/omarchy-multiuser/greeter/greeter
+greeter_overrides_dir: /etc/omarchy-multiuser/greeter.d
+# What the SDDM login screen's scale used, until Omarchy 4.6 replaced SDDM
+# with greetd: removed.
+greeter_sddm_legacy_files:
+  - /usr/local/share/omarchy-setup/sddm/hyprland.lua
+  - /etc/sddm.conf.d/20-omarchy-setup-greeter-scale.conf
 
 # GTK/GNOME UI font sizes (playbooks/{system,user}/desktop.yml): GNOME's own defaults
 # (the gsettings-desktop-schemas defaults, as of GNOME 48+), applied

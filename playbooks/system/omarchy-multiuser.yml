@@ -17,9 +17,10 @@
 # verification is off by default; opt in with omarchy_multiuser_verify_commit:
 # true). Then this play turns on what the package leaves off:
 #
-#   - the path units that remove a recreated autologin.conf (the package
-#     writes its own, for whoever unlocked the disk), copy Style >
-#     Unlock's colors to the greeter and recompute the lock screen's PAM;
+#   - the path unit that recomputes the lock screen's PAM (the SDDM ones,
+#     which removed a recreated autologin.conf and copied Style > Unlock's
+#     colors to the SDDM greeter, do nothing under greetd and are turned
+#     off);
 #   - omarchy-mu-migrate-record@<admin>.path for every administrator, which
 #     tells non-admins' migrations what an admin has already run;
 #   - omarchy-mu-login.service for every user (systemctl --global): the
@@ -28,7 +29,8 @@
 #     0.11.0) omarchy-mu-menu-sync.path, which rewrites the menu entries in
 #     the Omarchy language when it changes;
 #
-# and runs each once. SDDM itself is handled by system/sddm.yml.
+# and runs each once. The login screen is the package's own: under greetd it
+# starts greetd with its own configuration, which needs nothing from here.
 #
 # Usage: just apply omarchy-multiuser
 - name: omarchy-multiuser (multi-user forks of Omarchy's tools)
@@ -113,12 +115,22 @@
             state: present
           become: true
 
-    - name: Enable the watchers (autologin guard, greeter colors, lock screen PAM)
+    - name: Enable the lock screen PAM watcher
       ansible.builtin.systemd_service:
         name: "{{ item }}"
         enabled: true
         state: started
       loop: "{{ omarchy_multiuser_path_units }}"
+      become: true
+
+    # They watch SDDM's files, and their scripts exit at once under greetd.
+    - name: Turn off the SDDM watchers (autologin guard, greeter colors)
+      ansible.builtin.systemd_service:
+        name: "{{ item }}"
+        enabled: false
+        state: stopped
+      loop: "{{ omarchy_multiuser_sddm_path_units }}"
+      failed_when: false
       become: true
 
     - name: Record the migrations every administrator runs
@@ -170,10 +182,7 @@
       changed_when: "'seeded' in omarchy_multiuser_child_apps.stdout"
       become: true
 
-    - name: Bring the lock screen PAM and greeter colors in line now
-      ansible.builtin.command: "{{ item }}"
-      loop:
-        - omarchy-mu-apply-lock --quiet
-        - omarchy-mu-sddm-sync
+    - name: Bring the lock screen PAM in line now
+      ansible.builtin.command: omarchy-mu-apply-lock --quiet
       changed_when: false
       become: true

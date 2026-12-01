@@ -1,0 +1,9 @@
+-- Managed by playbooks/system/desktop.yml (feature text-size).
+--
+-- Run by omarchy-multiuser's login screen after its own Hyprland settings
+-- (greeter.lua runs hyprland.lua from its greeter.d): a monitor rule pinning
+-- the scale. Without one, Hyprland picks a scale from the panel's DPI and the
+-- login screen comes up larger than the desktop.
+-- omarchy_greeter_monitor_scale, not each user's omarchy_monitor_scale:
+-- everyone shares the login screen.
+hl.monitor({ output = "", mode = "preferred", position = "auto", scale = {{ omarchy_greeter_monitor_scale }} })

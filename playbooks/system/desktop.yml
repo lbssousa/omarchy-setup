@@ -6,22 +6,18 @@
 #
 # Usage: just apply text-size
 
-# The SDDM greeter runs its own Hyprland, as the sddm user, from
-# omarchy-settings' /usr/share/sddm/hyprland.lua. That file sets no monitor
-# rule, so Hyprland picks a scale from the panel's DPI and the login screen
-# is larger than the desktop, which user/desktop.yml puts at
-# omarchy_monitor_scale (100%).
+# The login screen is omarchy-multiuser's greetd greeter, which runs its own
+# Hyprland as the greeter user. That config sets no monitor rule, so Hyprland
+# picks a scale from the panel's DPI and the login screen is larger than the
+# desktop, which user/desktop.yml puts at omarchy_monitor_scale (100%).
+# omarchy-multiuser runs an administrator's hyprland.lua from its greeter.d
+# after its own settings (0.18.0 on); this writes the monitor rule there.
+# Omarchy's own login screen, without omarchy-multiuser, has no such place
+# and keeps Hyprland's scale.
 #
-# The package's file isn't edited (every omarchy-settings upgrade would put
-# it back). A config of our own runs it with dofile() and adds the monitor
-# rule, and an sddm.conf.d drop-in that sorts after Omarchy's
-# 10-wayland.conf points the compositor at it — so upstream changes to the
-# greeter config still apply, with no pacman hook.
-#
-# Takes effect at the next login screen; sddm is never restarted from under
-# the open session. Turning the feature off only stops managing it (revert:
-# false in features.yml); delete the two files to go back.
-- name: Login screen (SDDM greeter) scale
+# Takes effect at the next login screen. Turning the feature off only stops
+# managing it (revert: false in features.yml); delete the file to go back.
+- name: Login screen scale
   hosts: localhost
   connection: local
   gather_facts: false
@@ -31,20 +27,35 @@
     - name: Login screen scale
       become: true
       block:
-        - name: Create {{ sddm_greeter_hyprland_config | dirname }}
+        - name: Look for omarchy-multiuser's login screen
+          ansible.builtin.stat:
+            path: "{{ greeter_multiuser_probe }}"
+          register: greeter_multiuser
+
+        - name: "Create {{ greeter_overrides_dir }}"
           ansible.builtin.file:
-            path: "{{ sddm_greeter_hyprland_config | dirname }}"
+            path: "{{ greeter_overrides_dir }}"
             state: directory
             mode: "0755"
+          when: greeter_multiuser.stat.exists
 
-        - name: "Install the greeter's Hyprland config (scale {{ omarchy_greeter_monitor_scale }})"
+        - name: "Pin the login screen's scale to {{ omarchy_greeter_monitor_scale }}"
           ansible.builtin.template:
-            src: sddm-greeter-hyprland.lua.j2
-            dest: "{{ sddm_greeter_hyprland_config }}"
+            src: greeter-hyprland.lua.j2
+            dest: "{{ greeter_overrides_dir }}/hyprland.lua"
             mode: "0644"
+          when: greeter_multiuser.stat.exists
 
-        - name: Point SDDM's compositor at it
-          ansible.builtin.template:
-            src: sddm-greeter-scale.conf.j2
-            dest: "{{ sddm_greeter_conf_path }}"
-            mode: "0644"
+        - name: Say Omarchy's own login screen keeps Hyprland's scale
+          ansible.builtin.debug:
+            msg: >-
+              Omarchy's own login screen has no place for a monitor rule;
+              omarchy-multiuser's does.
+          when: not greeter_multiuser.stat.exists
+
+        # SDDM's, until Omarchy 4.6 replaced it with greetd.
+        - name: Remove the SDDM login screen's scale files
+          ansible.builtin.file:
+            path: "{{ item }}"
+            state: absent
+          loop: "{{ greeter_sddm_legacy_files }}"

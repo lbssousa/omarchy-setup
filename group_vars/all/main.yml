@@ -645,9 +645,11 @@ omarchy_multiuser_signing_keys: "{{ omapin_signing_keys }}"
 omarchy_multiuser_package: omarchy-multiuser
 # System units the package ships but leaves for this play to enable.
 omarchy_multiuser_path_units:
+  - omarchy-mu-apply-lock.path
+# The package's SDDM watchers, which do nothing under greetd: turned off.
+omarchy_multiuser_sddm_path_units:
   - omarchy-mu-sddm-guard.path
   - omarchy-mu-sddm-sync.path
-  - omarchy-mu-apply-lock.path
 
 # openssh with askpass touch notifications (playbooks/system/openssh-askpass.yml)
 # — Arch's openssh rebuilt with files/openssh/askpass-notify.patch.

@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- **omarchy-multiuser v0.18.0** (was v0.17.0): the login screen's Hyprland
+- **omarchy-multiuser v0.18.1** (was v0.17.0): the login screen's Hyprland
   runs an administrator's `greeter.d/hyprland.lua`.
 - **Login screen scale under greetd** (`text-size`): pinned again, through
   that `hyprland.lua` (omarchy-multiuser 0.18.0 on); the SDDM files are

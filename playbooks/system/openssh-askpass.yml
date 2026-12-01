@@ -62,7 +62,6 @@
             repo: "{{ openssh_askpass_packaging_repo }}"
             dest: "{{ openssh_askpass_build_dir }}"
             version: "{{ openssh_askpass_version }}"
-            depth: 1
             force: true
 
         - name: Copy the patch next to the PKGBUILD

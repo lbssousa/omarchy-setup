@@ -125,7 +125,6 @@
         repo: "{{ fzf_fish_repo }}"
         dest: "{{ fzf_fish_checkout_dir }}"
         version: "{{ fzf_fish_version }}"
-        depth: 1
         force: true
 
     - name: Install fzf.fish into fish's per-user vendor directories

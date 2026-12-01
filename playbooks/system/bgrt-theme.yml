@@ -47,7 +47,9 @@
 # SDDM themes (whose selection and restore hook are removed), the playbook
 # builds a Logo.qml for this machine that draws the firmware logo at the
 # firmware's own x and y offset, with the small wordmark under the field,
-# and puts it in the boot image (an initcpio hook after omarchy-splash)
+# and a SplashColors.qml that keeps the screen black and the password field
+# white whatever theme the last administrator picked (Omarchy's follows
+# it), and puts them in the boot image (an initcpio hook after omarchy-splash)
 # and at omarchy-multiuser's login screen (its greeter.d). Omarchy's own
 # login screen reads /usr/share/omarchy and keeps its wordmark, as does
 # the shell's startup cover on the way to the desktop.
@@ -427,7 +429,10 @@
     # Omarchy after 4.6: its boot splash and greetd login screen are one
     # window (default/splash/ui/Splash.qml) taking only colours from the theme.
     # Its Logo.qml is swapped for one that draws the firmware logo where the
-    # firmware did: into the boot image by an initcpio hook that runs after
+    # firmware did, and its SplashColors.qml, which reads the colours the last
+    # administrator's theme wrote to /var/lib/omarchy/login, for one with the
+    # Plymouth theme's black and white (bgrt_splash_colors): into the boot
+    # image by an initcpio hook that runs after
     # omarchy-splash, and at omarchy-multiuser's login screen through its
     # greeter.d. Omarchy's own login screen, without omarchy-multiuser, can't
     # take it. The startup cover between them and the desktop is the shell's
@@ -460,6 +465,13 @@
             mode: "0644"
           register: bgrt_splash_logo
 
+        - name: Install the splash's SplashColors.qml (black, white password field)
+          ansible.builtin.template:
+            src: omarchy-bgrt-splash-SplashColors.qml.j2
+            dest: "{{ bgrt_splash_dir }}/SplashColors.qml"
+            mode: "0644"
+          register: bgrt_splash_colors_qml
+
         - name: Install the initcpio hook that puts them in the boot image
           ansible.builtin.template:
             src: omarchy-bgrt-splash-initcpio-install.j2
@@ -478,6 +490,7 @@
         - name: Rebuild the boot images (omarchy-boot-rebuild, else limine-mkinitcpio, else mkinitcpio -P)
           when: >-
             bgrt_splash_images is changed or bgrt_splash_logo is changed
+            or bgrt_splash_colors_qml is changed
             or bgrt_splash_hook is changed or bgrt_splash_conf is changed
           ansible.builtin.shell: >-
             if command -v omarchy-boot-rebuild >/dev/null 2>&1; then
@@ -495,7 +508,7 @@
           register: bgrt_multiuser_greeter
 
         # Read by the greeter user, at the next login screen.
-        - name: Give omarchy-multiuser's login screen the same logo
+        - name: Give omarchy-multiuser's login screen the same logo and colours
           when: bgrt_multiuser_greeter.stat.exists
           block:
             - name: "Create {{ bgrt_multiuser_greeter_dir }}"
@@ -504,7 +517,7 @@
                 state: directory
                 mode: "0755"
 
-            - name: Copy the splash's Logo.qml and images there
+            - name: Copy the splash's Logo.qml, SplashColors.qml and images there
               ansible.builtin.copy:
                 src: "{{ bgrt_splash_dir }}/{{ item }}"
                 dest: "{{ bgrt_multiuser_greeter_dir }}/{{ item }}"
@@ -512,6 +525,7 @@
                 mode: "0644"
               loop:
                 - Logo.qml
+                - SplashColors.qml
                 - bgrt-logo.png
                 - bgrt-wordmark.png
 
@@ -520,8 +534,9 @@
           ansible.builtin.debug:
             msg: >-
               Omarchy's own login screen draws its files from
-              /usr/share/omarchy and can't take the firmware logo; the boot
-              splash has it. omarchy-multiuser's login screen can.
+              /usr/share/omarchy and can't take the firmware logo or the black
+              background; the boot splash has them. omarchy-multiuser's
+              login screen can.
 
         # Retire what the Plymouth and SDDM themes left: Plymouth now only
         # draws the shutdown screen, which Omarchy fades into from its own

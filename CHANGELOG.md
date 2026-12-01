@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **fingerprint-omarchy 1.0.0** (was 0.3.0): a fork of Omarchy 4.6's
+  fingerprint panel that takes its place, so Setup › Security › Fingerprint
+  and the first-run invitation open it with no menu override (the one earlier
+  runs wrote is dropped). It registers the finger you choose among all ten,
+  tests your prints and deletes them one by one; the first registration runs
+  Omarchy's own setup, PAM included. Turning the feature off now removes the
+  plugin and gives the panel back to Omarchy.
+
 - **BGRT boot theme: black login screen, white password field.** Under
   greetd, Omarchy's boot splash and login screen take their colours from
   whichever theme an administrator last switched to, so the firmware logo sat

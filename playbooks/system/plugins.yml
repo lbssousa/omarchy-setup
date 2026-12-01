@@ -443,8 +443,10 @@
         mode: "0644"
       become: true
 
-# fingerprint-omarchy — the overlay that manages a user's own fingerprints
-# (fprintd) (https://github.com/lbssousa/fingerprint-omarchy). It is QML plus
+# fingerprint-omarchy — a fork of Omarchy's fingerprint panel that takes its
+# place (https://github.com/lbssousa/fingerprint-omarchy): the finger chosen,
+# tests, and deleting one by one. Its first registration runs Omarchy's own
+# pkexec setup, which installs fprintd and sets PAM up. It is QML plus
 # a Python helper listed in the Omarchy plugin marketplace: each user's phase
 # installs it from there (user/plugins.yml), so this phase only installs what
 # the helper runs (the depends of its PKGBUILD) and removes the Arch package
@@ -457,13 +459,21 @@
 # caller's line of /etc/fido2/fido2.
 #
 # Usage: just apply fingerprint
-- name: fingerprint-omarchy (fingerprint overlay)
+- name: fingerprint-omarchy (fingerprint panel)
   hosts: localhost
   connection: local
   gather_facts: false
   tags: [fingerprint]
+  vars:
+    # Off (revert): nothing to undo here. The old package is gone either way
+    # and fprintd stays, as Omarchy's own fingerprint setup needs it.
+    feature_on: "{{ features['fingerprint'] | default(true) }}"
 
   tasks:
+    - name: Stop here when the feature is off
+      ansible.builtin.meta: end_play
+      when: not feature_on | bool
+
     # Probed with `pacman -T` rather than installed by name: a package that
     # only provides one of them (fprintd-matched-finger provides fprintd and
     # conflicts with it) satisfies it, where the pacman module would try to
@@ -507,7 +517,7 @@
   tags: [security-key]
 
   tasks:
-    # Probed with `pacman -T` like the fingerprint overlay's: a provider of
+    # Probed with `pacman -T` like the fingerprint panel's: a provider of
     # one of them (another openssh build, say) satisfies it.
     - name: "Check which of them pacman is missing ({{ security_key_plugin_runtime_packages | join(', ') }})"
       ansible.builtin.command:

@@ -577,15 +577,18 @@ clipboard_portal_interfaces:
   - org.freedesktop.impl.portal.RemoteDesktop
   - org.freedesktop.impl.portal.Clipboard
 
-# fingerprint-omarchy (playbooks/{system,user}/plugins.yml) — an overlay to
-# enroll, test and delete fingerprints (fprintd), opened by omarchy-multiuser's
-# Setup > Security > Fingerprint. Installed per user from the Omarchy plugin
+# fingerprint-omarchy (playbooks/{system,user}/plugins.yml) — a fork of
+# Omarchy's fingerprint panel that registers the finger chosen (the first one
+# through Omarchy's own pkexec setup, which also sets PAM up), tests the prints
+# and deletes them one by one. Its manifest names it a clone of
+# omarchy.fingerprint, so Setup > Security > Fingerprint and the first-run
+# invitation open it in place of Omarchy's. Installed per user from the Omarchy plugin
 # marketplace's listing, pinned to one of its release tags (which may be
 # ahead of the snapshot the marketplace has verified); bump the ref to deploy
 # a new one. The system phase installs what its helper runs and removes the
 # package earlier runs built.
 fingerprint_plugin_repo: https://github.com/lbssousa/fingerprint-omarchy.git
-fingerprint_plugin_ref: v0.3.0
+fingerprint_plugin_ref: v1.0.0
 fingerprint_plugin_runtime_packages: [fprintd, python, python-gobject]
 fingerprint_plugin_package: fingerprint-omarchy
 fingerprint_plugin_id: lbssousa.fingerprint

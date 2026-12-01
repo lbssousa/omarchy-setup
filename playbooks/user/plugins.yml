@@ -710,16 +710,45 @@
       changed_when: true
       failed_when: false
 
-# fingerprint-omarchy, per user: install the overlay from the marketplace and
-# enable it, and point Setup > Security > Fingerprint at it (the stock entry
-# runs Omarchy's terminal script; omarchy-multiuser, now opt-in, did this too).
-- name: fingerprint-omarchy (fingerprint overlay) (user)
+# fingerprint-omarchy, per user: install the panel from the marketplace and
+# enable it. Since 1.0 it is a fork of Omarchy's fingerprint panel whose
+# manifest names it a clone of omarchy.fingerprint, so the shell sends it every
+# summon of that panel: the stock Setup > Security > Fingerprint entry and the
+# first-run invitation open it with no menu override. The override earlier
+# runs wrote (an action summoning lbssousa.fingerprint) is dropped either way.
+# Off (revert): remove the plugin, and Omarchy's own panel is back.
+- name: fingerprint-omarchy (fingerprint panel) (user)
   hosts: localhost
   connection: local
   gather_facts: false
   tags: [fingerprint]
+  vars:
+    feature_on: "{{ features['fingerprint'] | default(true) }}"
 
   tasks:
+    - name: Drop the Setup > Security > Fingerprint override earlier runs wrote
+      ansible.builtin.lineinfile:
+        path: "{{ target_home }}/.config/omarchy/extensions/omarchy-menu.jsonc"
+        regexp: '^\s*"setup\.security\.fingerprint"\s*:.*lbssousa\.fingerprint'
+        state: absent
+
+    - name: Give the fingerprint panel back to Omarchy
+      when: not feature_on | bool
+      block:
+        - name: "Check whether {{ fingerprint_plugin_id }} is installed"
+          ansible.builtin.stat:
+            path: "{{ omarchy_plugins_dir }}/{{ fingerprint_plugin_id }}"
+          register: fingerprint_plugin_dir
+
+        - name: "Remove the {{ fingerprint_plugin_id }} shell plugin"
+          ansible.builtin.command:
+            argv: [omarchy, plugin, remove, "{{ fingerprint_plugin_id }}", --yes]
+          when: fingerprint_plugin_dir.stat.exists
+          changed_when: true
+
+        - name: Stop here
+          ansible.builtin.meta: end_play
+
     - name: "Install fingerprint-omarchy from the Omarchy plugin marketplace, at {{ fingerprint_plugin_ref }}"
       ansible.builtin.include_tasks: tasks/marketplace-plugin.yml
       vars:
@@ -766,12 +795,6 @@
       when: >-
         fingerprint_plugin_changed | bool
         and fingerprint_plugin_enable_result is skipped
-
-    - name: "Open the overlay from Setup > Security > Fingerprint"
-      ansible.builtin.include_tasks: tasks/menu-override.yml
-      vars:
-        menu_override_id: setup.security.fingerprint
-        menu_override_action: "omarchy-shell shell summon {{ fingerprint_plugin_id }} '{}'"
 
 # security-key-omarchy, per user: install the overlay from the marketplace (the
 # pkexec helper comes from the package the system phase builds), enable it, and

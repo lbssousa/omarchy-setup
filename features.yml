@@ -313,11 +313,11 @@ features:
 
   - id: fingerprint
     group: plugins
-    title: fingerprint-omarchy (fingerprint overlay)
-    effect: adds an overlay from the Omarchy plugin marketplace to enroll, test and delete your fingerprints (fprintd), opened from Setup › Security; removes the fingerprint-omarchy package
+    title: fingerprint-omarchy (fingerprint panel)
+    effect: replaces Omarchy's fingerprint panel (Setup › Security › Fingerprint) with a fork from the Omarchy plugin marketplace that registers the finger you choose (the first one through Omarchy's own setup, PAM included), tests your fingerprints and deletes them one by one with your own password; removes the fingerprint-omarchy package. Off, it removes the plugin and Omarchy's panel is back
     phases: [system, user]
     default: true
-    revert: false
+    revert: true
 
   - id: security-key
     group: plugins

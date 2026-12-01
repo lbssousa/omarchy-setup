@@ -57,9 +57,9 @@
     # keeps it while ANY user has prints (and its path unit and pacman hook
     # keep it that way). Ask it, when it is installed; otherwise ask
     # Omarchy's own helper about the target user. Without either, prints
-    # enrolled from the fingerprint overlay (which leaves PAM alone) never
-    # reach the lock screen: only omarchy-setup-security-fingerprint runs
-    # omarchy-apply-lock.
+    # registered with the fingerprint panel's own helper (every one after the
+    # first setup, which leaves PAM alone) never reach the lock screen: only
+    # Omarchy's setup runs omarchy-apply-lock.
     - name: Check for omarchy-multiuser's lock screen helper
       ansible.builtin.stat:
         path: /usr/bin/omarchy-mu-apply-lock

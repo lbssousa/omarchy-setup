@@ -1,0 +1,48 @@
+import QtQuick
+
+// Managed by playbooks/system/bgrt-theme.yml, built for this machine.
+//
+// Takes the place of Omarchy's default/splash/ui/Logo.qml, at the boot splash
+// (the {{ bgrt_splash_hook_name }} initcpio hook puts it in the boot image) and
+// at omarchy-multiuser's login screen ({{ bgrt_multiuser_greeter_dir }}):
+// instead of Omarchy's wordmark, this machine's firmware boot logo
+// (/sys/firmware/acpi/bgrt), where the firmware drew it, so the picture stays
+// put from the firmware to the login screen. Splash.qml still centres this
+// item and puts the password field 40px under it; the small Omarchy wordmark
+// goes 30px under the field, as on the omarchy-bgrt Plymouth theme.
+Item {
+  id: logo
+
+  // Splash.qml colours Omarchy's wordmark with the theme's accent; the
+  // firmware logo keeps its own grey and the small wordmark its white.
+  property color color
+
+  width: 810
+  height: 190
+
+  // The firmware's offset and the logo's size are in the boot display's
+  // pixels, the window's in logical ones.
+  readonly property real ratio: Screen.devicePixelRatio > 0 ? Screen.devicePixelRatio : 1
+  // Where Splash.qml's centring puts this item in its window.
+  readonly property real windowX: parent ? (parent.width - width) / 2 : 0
+  readonly property real windowY: parent ? (parent.height - height) / 2 : 0
+
+  Image {
+    source: "bgrt-logo.png"
+    width: {{ bgrt_logo_width }} / logo.ratio
+    height: {{ bgrt_logo_height }} / logo.ratio
+    x: {{ bgrt_xoffset }} / logo.ratio - logo.windowX
+    y: {{ bgrt_yoffset }} / logo.ratio - logo.windowY
+    smooth: true
+  }
+
+  // Splash.qml's field is 48px tall, 40px under this item.
+  Image {
+    source: "bgrt-wordmark.png"
+    width: {{ bgrt_wordmark_width_actual }}
+    height: {{ bgrt_wordmark_height_actual }}
+    x: (logo.width - width) / 2
+    y: logo.height + 40 + 48 + 30
+    smooth: true
+  }
+}

@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+- **BGRT boot theme under greetd** (Omarchy after 4.6): Omarchy's own boot
+  splash and login screen replace Plymouth and SDDM, and take only colours
+  from the theme. The playbook now builds a `Logo.qml` for this machine that
+  draws the firmware logo exactly where the firmware did (its x and y offset,
+  in the display's pixels at any scale), with the small Omarchy wordmark under
+  the password field: an initcpio hook (`omarchy-setup-bgrt-splash`, appended
+  after `omarchy-splash` by a mkinitcpio.conf.d drop-in) puts it in the boot
+  image, and omarchy-multiuser's login screen takes it from
+  `/etc/omarchy-multiuser/greeter.d` (needs the omarchy-multiuser release
+  with greeter overrides). Under greetd the SDDM selection and the Plymouth
+  restore hook are removed and Plymouth, which only draws the shutdown screen
+  now, gets Omarchy's theme back. Omarchy's own login screen and the shell's
+  startup cover keep Omarchy's wordmark. Before greetd, nothing changes.
+
 - **Chat and video calls** (apps: communication): native Discord (pacman or
   Flathub) and Zoom (AUR or Flathub) in place of Omarchy's web apps. While
   one is installed, Omarchy's launcher goes and SUPER+SHIFT+D / SUPER+SHIFT+Z

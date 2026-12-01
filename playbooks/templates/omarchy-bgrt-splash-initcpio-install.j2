@@ -1,0 +1,26 @@
+#!/bin/bash
+# Managed by playbooks/system/bgrt-theme.yml.
+#
+# Puts this machine's firmware boot logo in Omarchy's boot splash: overwrites
+# the Logo.qml the omarchy-splash hook copied into the image, with the images
+# it loads beside it. Runs after omarchy-splash ({{ bgrt_splash_mkinitcpio_conf }}
+# appends it to HOOKS), and does nothing in an image without the splash.
+
+build() {
+  local src={{ bgrt_splash_dir }} dest=/usr/lib/omarchy-splash/ui file
+
+  if [[ ! -f $BUILDROOT$dest/Splash.qml ]]; then
+    warning "{{ bgrt_splash_hook_name }}: no omarchy-splash in this image; the firmware logo is not added"
+    return 0
+  fi
+  for file in Logo.qml bgrt-logo.png bgrt-wordmark.png; do
+    add_file "$src/$file" "$dest/$file" 644
+  done
+}
+
+help() {
+  cat <<HELPEOF
+This hook replaces the Omarchy boot splash's logo with this machine's firmware
+boot logo (omarchy-setup's BGRT theme). It goes after omarchy-splash.
+HELPEOF
+}

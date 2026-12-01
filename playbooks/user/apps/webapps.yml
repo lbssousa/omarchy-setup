@@ -19,7 +19,11 @@
 #                           site is removed. The browser has to be open: it
 #                           installs them live. While it is closed this part
 #                           is skipped with a warning. Sites without `pwa`
-#                           keep Omarchy's launcher and keybind.
+#                           keep Omarchy's launcher and keybind. A PWA the
+#                           browser opens in a tab (Chrome preinstalls
+#                           YouTube that way) is switched to its own
+#                           window, which needs the browser closed: with a
+#                           terminal the run asks, otherwise it warns.
 #   Brave (Flatpak)         none: Omarchy's own launchers stay.
 #
 # Omarchy's launchers come back from omarchy_applications_dir when the
@@ -228,6 +232,69 @@
                 dest: "{{ webapps_pwa_state_file }}"
                 content: "{{ pwa_known | combine(pwa_known_new | default({})) | to_nice_json(indent=2) }}\n"
                 mode: "0644"
+
+            # The policy's default_launch_container: window loses to a display
+            # mode the browser already has for the app: YouTube's app id is the
+            # one Chrome preinstalls in "open in a tab" mode, so its launcher
+            # opened a browser tab. files/chromium-pwa-window.py reads the mode
+            # from the profile's web apps database and sets each PWA in a tab
+            # to its own window, which needs the browser closed: with a
+            # terminal the run asks to close it, otherwise (or while it stays
+            # open) this is skipped with a warning.
+            - name: Open each PWA in its own window
+              when: pwa_app_ids | default({}) | length > 0
+              vars:
+                pwa_leveldb: "{{ target_xdg_config_home }}/{{ pwa_engine.config_dir }}/{{ webapps_pwa_profile_directory }}/Sync Data/LevelDB"
+              block:
+                - name: Find the PWAs that open in a browser tab
+                  ansible.builtin.script:
+                    cmd: >-
+                      chromium-pwa-window.py {{ {'leveldb': pwa_leveldb, 'apps': pwa_app_ids, 'fix': false} | to_json | quote }}
+                    executable: python3
+                  register: pwa_in_tab
+                  changed_when: false
+
+                - name: Ask to close the browser
+                  ansible.builtin.pause:
+                    prompt: >-
+                      {{ pwa_in_tab.stdout_lines | join(', ') }} open{{ 's' if pwa_in_tab.stdout_lines | length == 1 else '' }}
+                      in a browser tab, which can only be changed with
+                      {{ pwa_engine.label }} closed. Close it completely
+                      (every window), then press Enter
+                  when:
+                    - pwa_in_tab.stdout_lines | length > 0
+                    - lookup('env', 'OMARCHY_SETUP_INTERACTIVE') == '1'
+
+                # Its own register: pwa_browser_running also guards the keybinds.
+                - name: Check that the browser is closed
+                  ansible.builtin.command: pgrep -u {{ target_user }} -f {{ pwa_engine.binary | quote }}
+                  register: pwa_browser_still_open
+                  changed_when: false
+                  failed_when: false
+                  when: pwa_in_tab.stdout_lines | length > 0
+
+                - name: Set them to open in their own window
+                  ansible.builtin.script:
+                    cmd: >-
+                      chromium-pwa-window.py {{ {'leveldb': pwa_leveldb, 'apps': pwa_app_ids, 'fix': true} | to_json | quote }}
+                    executable: python3
+                  register: pwa_window_result
+                  changed_when: pwa_window_result.stdout | trim | length > 0
+                  when:
+                    - pwa_in_tab.stdout_lines | length > 0
+                    - pwa_browser_still_open.rc != 0
+
+                - name: Warn that the browser is running
+                  ansible.builtin.debug:
+                    msg: >-
+                      SKIPPED opening {{ pwa_in_tab.stdout_lines | join(', ') }}
+                      in its own window: {{ pwa_engine.label }} is running and
+                      keeps the web apps database locked. Close it and run
+                      `just apply apps` again (or chrome://apps, right-click
+                      the app, Open as window).
+                  when:
+                    - pwa_in_tab.stdout_lines | length > 0
+                    - pwa_browser_still_open.rc == 0
 
     - name: Keybindings and tiled fullscreen windows (Taskbar Tabs only)
       ansible.builtin.include_tasks: tasks/hypr-user-block.yml

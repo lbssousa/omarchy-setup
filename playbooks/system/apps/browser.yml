@@ -24,7 +24,9 @@
 #                      for the sites marked pwa in the union of every
 #                      user's webapps list — only for the engine chosen in
 #                      `just configure`, so a browser that merely stays
-#                      installed gets no PWAs.
+#                      installed gets no PWAs; and python-plyvel, which
+#                      user/apps/webapps.yml reads the browser's web apps
+#                      database with.
 - name: Apps — web browsers
   hosts: localhost
   connection: local
@@ -151,3 +153,12 @@
         label: "{{ engine.key }}"
       vars:
         pwa_policy_on: "{{ webapps_engine == engine.key }}"
+
+    # user/apps/webapps.yml reads (and fixes) each PWA's display mode in the
+    # browser's web apps database with it.
+    - name: Install what the PWAs' window fix reads the browser's database with
+      community.general.pacman:
+        name: "{{ webapps_pwa_runtime_deps }}"
+        state: present
+      become: true
+      when: webapps_engine in webapps_pwa_engines

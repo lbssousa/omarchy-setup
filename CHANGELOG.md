@@ -56,6 +56,13 @@
   abutre's list.
 - The PWA swap now finds a browser shortcut named after the url with a
   trailing slash (Chrome names Google Photos' `https://photos.google.com/`).
+- **PWAs open in their own window**: the YouTube PWA opened in a browser tab,
+  because its app id is the one Chrome preinstalls in "open in a tab" mode,
+  which beats the policy's `default_launch_container: window`. `just user`
+  now reads each PWA's display mode from the profile's web apps database and
+  switches any in a tab to its own window (the same as chrome://apps › Open
+  as window). That needs the browser closed: with a terminal the run asks to
+  close it, otherwise it warns. Installs python-plyvel.
 
 ## 0.2.0 (2026-11-27)
 

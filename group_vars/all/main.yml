@@ -203,6 +203,10 @@ webapps_pwa_engines:
     containers: true
 webapps_pwa_profile_directory: Default
 webapps_pwa_policy_file: omarchy-setup-webapps.json
+# What files/chromium-pwa-window.py reads the browser's web apps database
+# (a LevelDB) with, installed with the PWA policy.
+webapps_pwa_runtime_deps:
+  - python-plyvel
 
 # ArtCraft Launcher (apps: office, graphics, video — the `artcraft` option;
 # playbooks/tasks/artcraft-launcher.yml).

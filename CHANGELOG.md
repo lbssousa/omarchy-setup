@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **`bgrt-theme` leaves the greetd splash and login screen to Omarchy**: the
+  firmware logo, its black colours and the initcpio hook that put them in the
+  boot image are removed (boot images rebuilt). Only the desktop theme remains.
+  Reason: with Omarchy's own look the screen visibly flashes back to the
+  firmware picture between the splash and the desktop, under investigation.
 - **omarchy-multiuser v0.18.1** (was v0.17.0): the login screen's Hyprland
   runs an administrator's `greeter.d/hyprland.lua`.
 - **Login screen scale under greetd** (`text-size`): pinned again, through

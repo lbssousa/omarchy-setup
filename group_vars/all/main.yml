@@ -896,7 +896,6 @@ secureboot_fallback_efi: BOOTX64.EFI
 bgrt_sysfs_dir: /sys/firmware/acpi/bgrt
 bgrt_sysfs_image: "{{ bgrt_sysfs_dir }}/image"
 bgrt_sysfs_yoffset: "{{ bgrt_sysfs_dir }}/yoffset"
-bgrt_sysfs_xoffset: "{{ bgrt_sysfs_dir }}/xoffset"
 bgrt_omarchy_theme_name: bgrt
 bgrt_omarchy_theme_dir: "{{ target_home }}/.config/omarchy/themes/{{ bgrt_omarchy_theme_name }}"
 # Where the system phase builds the Omarchy theme for every user to copy.
@@ -931,17 +930,14 @@ bgrt_sddm_old_conf_path: /etc/sddm.conf.d/zz-omarchy-bgrt.conf
 # Password field, lock and bullets after a failed login: the theme's red
 # (playbooks/files/bgrt-colors.toml).
 bgrt_sddm_failed_color: "#ff5555"
-# Omarchy after 4.6 (greetd): the boot splash and the login screen are
-# Omarchy's own window, where only the logo can be swapped. A Logo.qml built
-# for this machine, with its images, kept here; an initcpio hook copies them
-# into the boot image after omarchy-splash, and omarchy-multiuser's login
-# screen copies them from its greeter.d.
+# Omarchy after 4.6 (greetd): the boot splash and the login screen keep
+# Omarchy's own logo. Where earlier versions put the firmware-logo Logo.qml
+# (with its initcpio hook and omarchy-multiuser's greeter.d), removed on the
+# next run.
 bgrt_splash_ui_probe: /usr/share/omarchy/default/splash/ui/Splash.qml
 bgrt_splash_dir: /usr/local/share/omarchy-setup/bgrt-splash
-bgrt_splash_hook_name: omarchy-setup-bgrt-splash
-bgrt_splash_hook_path: "/etc/initcpio/install/{{ bgrt_splash_hook_name }}"
+bgrt_splash_hook_path: /etc/initcpio/install/omarchy-setup-bgrt-splash
 bgrt_splash_mkinitcpio_conf: /etc/mkinitcpio.conf.d/zz-omarchy-setup-bgrt-splash.conf
-bgrt_multiuser_greeter_probe: /usr/share/omarchy-multiuser/greeter/greeter
 bgrt_multiuser_greeter_dir: /etc/omarchy-multiuser/greeter.d
 
 # Hyprland scrolling-layout column resize step (playbooks/{system,user}/desktop.yml).

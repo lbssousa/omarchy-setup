@@ -112,7 +112,7 @@ always applied.
 | Feature | Tag | Effect | Phases | Default | Revert |
 |---|---|---|---|---|---|
 | Homebrew | `homebrew` | adds Homebrew for Linux (/home/linuxbrew) and bbrew | system, user | off | no |
-| BGRT boot theme | `bgrt-theme` | adds an Omarchy theme from the firmware logo, and puts that logo on the boot splash and the login screen (Plymouth and SDDM themes, or, under greetd, Omarchy's splash and omarchy-multiuser's login screen) | system, user | off | no |
+| BGRT boot theme | `bgrt-theme` | adds an Omarchy theme from the firmware logo; before greetd, also Plymouth and SDDM themes with it (under greetd, Omarchy's own splash and login screen stay) | system, user | off | no |
 | Google Drive (rclone) | `rclone-gdrive` | adds rclone mounts of Google Drive (systemd --user) | system, user | off | no |
 
 ## Apps

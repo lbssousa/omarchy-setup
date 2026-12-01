@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **BGRT boot theme under greetd**: Omarchy's own boot splash and login
+  screen are back. `just apply bgrt-theme` no longer puts the firmware logo
+  there; it removes the `Logo.qml` it installed (the
+  `omarchy-setup-bgrt-splash` initcpio hook and omarchy-multiuser's
+  `greeter.d` files) and rebuilds the boot image. The desktop theme, and
+  the Plymouth and SDDM themes before greetd, are unchanged.
+
 - Fixed: every run after the first failed in the user phase at fzf.fish
   (`'NoneType' object has no attribute 'startswith'`). ansible-core 2.22's
   git module looks for `refs/remotes/origin/HEAD` when updating a shallow

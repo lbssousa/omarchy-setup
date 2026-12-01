@@ -176,14 +176,14 @@ If the machine doesn't boot with Secure Boot on, see
   Notes kept from the playbook that used to pin these options:
   - `quiet` only works in the header (before the first entry). With it,
     Limine never clears the framebuffer, so the firmware (BGRT) logo stays
-    on screen until Plymouth's `omarchy-bgrt` theme (Omarchy's boot splash
-    with the BGRT `Logo.qml`, under greetd) takes over.
+    on screen until Plymouth's `omarchy-bgrt` theme (Omarchy's own boot
+    splash, under greetd) takes over.
   - To reveal the menu during the 1-second window, press ↑, ↓, Home or
     End — not Space: the key that stops the countdown is also fed to the
     menu, and Space/Enter/→ boot the selected entry.
   - Leave `firmware_logo` unset: Limine ignores it under `quiet`, and
-    otherwise it recentres the logo away from where `omarchy-bgrt` (or
-    the splash's BGRT `Logo.qml`) expects it.
+    otherwise it recentres the logo away from where `omarchy-bgrt`
+    expects it.
 
 ## If boot fails
 

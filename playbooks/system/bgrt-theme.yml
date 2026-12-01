@@ -43,14 +43,10 @@
 #
 # Omarchy after 4.6 replaces Plymouth and SDDM with its own boot splash
 # and greetd login screen: one Quickshell window (default/splash/ui/) that
-# takes only colours from the theme. There, instead of the Plymouth and
-# SDDM themes (whose selection and restore hook are removed), the playbook
-# builds a Logo.qml for this machine that draws the firmware logo at the
-# firmware's own x and y offset, with the small wordmark under the field,
-# and puts it in the boot image (an initcpio hook after omarchy-splash)
-# and at omarchy-multiuser's login screen (its greeter.d). Omarchy's own
-# login screen reads /usr/share/omarchy and keeps its wordmark, as does
-# the shell's startup cover on the way to the desktop.
+# takes only colours from the theme. There the playbook leaves them
+# Omarchy's own logo: it only builds the desktop theme, and removes the
+# firmware-logo Logo.qml it used to put in the boot image and at
+# omarchy-multiuser's login screen, and the Plymouth and SDDM selections.
 #
 # Both are rebuilt from /sys/firmware/acpi/bgrt/* on every run —
 # nothing here is a bundled binary asset, since the BGRT logo, its
@@ -66,7 +62,7 @@
 # state — no password field, which the real script only shows once
 # unlocking starts). It's a good approximation, not a pixel-identical
 # capture of the real screen at its actual resolution.
-- name: BGRT-derived boot theme (Omarchy desktop theme + Plymouth and SDDM themes, or the greetd splash's logo)
+- name: BGRT-derived boot theme (Omarchy desktop theme, plus Plymouth and SDDM themes before greetd)
   hosts: localhost
   connection: local
   gather_facts: false
@@ -106,17 +102,6 @@
     - name: Set bgrt_yoffset
       ansible.builtin.set_fact:
         bgrt_yoffset: "{{ bgrt_yoffset_read.stdout | trim | int }}"
-
-    # The Plymouth and SDDM themes centre the logo; the greetd splash's
-    # Logo.qml puts it exactly where the firmware did.
-    - name: Read the firmware logo's X offset
-      ansible.builtin.command: "cat {{ bgrt_sysfs_xoffset }}"
-      register: bgrt_xoffset_read
-      changed_when: false
-
-    - name: Set bgrt_xoffset
-      ansible.builtin.set_fact:
-        bgrt_xoffset: "{{ bgrt_xoffset_read.stdout | trim | int }}"
 
     - name: Create a scratch build directory
       ansible.builtin.tempfile:
@@ -426,59 +411,30 @@
     # -------------------------------------------------------------- greetd
     # Omarchy after 4.6: its boot splash and greetd login screen are one
     # window (default/splash/ui/Splash.qml) taking only colours from the theme.
-    # Its Logo.qml is swapped for one that draws the firmware logo where the
-    # firmware did: into the boot image by an initcpio hook that runs after
-    # omarchy-splash, and at omarchy-multiuser's login screen through its
-    # greeter.d. Omarchy's own login screen, without omarchy-multiuser, can't
-    # take it. The startup cover between them and the desktop is the shell's
-    # and keeps Omarchy's wordmark.
-    - name: Boot splash and login screen logo (Omarchy with greetd)
+    # They keep Omarchy's own logo: this playbook used to swap their Logo.qml
+    # for the firmware logo (an initcpio hook after omarchy-splash, and
+    # omarchy-multiuser's greeter.d), and now takes that out again, along
+    # with what the Plymouth and SDDM themes left.
+    - name: Omarchy's own boot splash and login screen (Omarchy with greetd)
       when: bgrt_greetd
       become: true
       block:
-        - name: Create the splash logo directory
+        - name: Remove the splash logo, its initcpio hook and the login screen override
           ansible.builtin.file:
-            path: "{{ bgrt_splash_dir }}"
-            state: directory
-            mode: "0755"
-
-        - name: Install the firmware logo and the small wordmark for the splash
-          ansible.builtin.copy:
-            src: "{{ bgrt_build.path }}/{{ item.src }}"
-            dest: "{{ bgrt_splash_dir }}/{{ item.dest }}"
-            remote_src: true
-            mode: "0644"
+            path: "{{ item }}"
+            state: absent
           loop:
-            - { src: logo.png, dest: bgrt-logo.png }
-            - { src: wordmark.png, dest: bgrt-wordmark.png }
-          register: bgrt_splash_images
+            - "{{ bgrt_splash_mkinitcpio_conf }}"
+            - "{{ bgrt_splash_hook_path }}"
+            - "{{ bgrt_splash_dir }}"
+            - "{{ bgrt_multiuser_greeter_dir }}/Logo.qml"
+            - "{{ bgrt_multiuser_greeter_dir }}/bgrt-logo.png"
+            - "{{ bgrt_multiuser_greeter_dir }}/bgrt-wordmark.png"
+          register: bgrt_splash_removed
 
-        - name: Install the splash's Logo.qml (this machine's yoffset and logo size)
-          ansible.builtin.template:
-            src: omarchy-bgrt-splash-Logo.qml.j2
-            dest: "{{ bgrt_splash_dir }}/Logo.qml"
-            mode: "0644"
-          register: bgrt_splash_logo
-
-        - name: Install the initcpio hook that puts them in the boot image
-          ansible.builtin.template:
-            src: omarchy-bgrt-splash-initcpio-install.j2
-            dest: "{{ bgrt_splash_hook_path }}"
-            mode: "0644"
-          register: bgrt_splash_hook
-
-        - name: Add the hook after omarchy-splash (mkinitcpio.conf.d)
-          ansible.builtin.template:
-            src: omarchy-bgrt-splash-mkinitcpio.conf.j2
-            dest: "{{ bgrt_splash_mkinitcpio_conf }}"
-            mode: "0644"
-          register: bgrt_splash_conf
-
-        # Same as the Plymouth theme's: the image carries copies.
+        # The image still carries the old Logo.qml until it is rebuilt.
         - name: Rebuild the boot images (omarchy-boot-rebuild, else limine-mkinitcpio, else mkinitcpio -P)
-          when: >-
-            bgrt_splash_images is changed or bgrt_splash_logo is changed
-            or bgrt_splash_hook is changed or bgrt_splash_conf is changed
+          when: bgrt_splash_removed is changed
           ansible.builtin.shell: >-
             if command -v omarchy-boot-rebuild >/dev/null 2>&1; then
               omarchy-boot-rebuild
@@ -489,43 +445,8 @@
             fi
           changed_when: true
 
-        - name: Look for omarchy-multiuser's login screen
-          ansible.builtin.stat:
-            path: "{{ bgrt_multiuser_greeter_probe }}"
-          register: bgrt_multiuser_greeter
-
-        # Read by the greeter user, at the next login screen.
-        - name: Give omarchy-multiuser's login screen the same logo
-          when: bgrt_multiuser_greeter.stat.exists
-          block:
-            - name: "Create {{ bgrt_multiuser_greeter_dir }}"
-              ansible.builtin.file:
-                path: "{{ bgrt_multiuser_greeter_dir }}"
-                state: directory
-                mode: "0755"
-
-            - name: Copy the splash's Logo.qml and images there
-              ansible.builtin.copy:
-                src: "{{ bgrt_splash_dir }}/{{ item }}"
-                dest: "{{ bgrt_multiuser_greeter_dir }}/{{ item }}"
-                remote_src: true
-                mode: "0644"
-              loop:
-                - Logo.qml
-                - bgrt-logo.png
-                - bgrt-wordmark.png
-
-        - name: Say Omarchy's own login screen keeps its logo
-          when: not bgrt_multiuser_greeter.stat.exists
-          ansible.builtin.debug:
-            msg: >-
-              Omarchy's own login screen draws its files from
-              /usr/share/omarchy and can't take the firmware logo; the boot
-              splash has it. omarchy-multiuser's login screen can.
-
-        # Retire what the Plymouth and SDDM themes left: Plymouth now only
-        # draws the shutdown screen, which Omarchy fades into from its own
-        # "omarchy" theme, and SDDM is gone.
+        # Plymouth now only draws the shutdown screen, which Omarchy fades
+        # into from its own "omarchy" theme, and SDDM is gone.
         - name: Remove the SDDM theme selection and the Plymouth restore hook
           ansible.builtin.file:
             path: "{{ item }}"

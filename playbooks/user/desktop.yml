@@ -105,17 +105,27 @@
 # size, alongside the omarchy shell bar + terminal text size.
 #
 # The Hyprland monitor scale is a compositor-level multiplier applied to
-# everything on screen (~/.config/hypr/monitors.lua's omarchy_monitor_scale,
-# fed into hl.monitor({ scale = ... })). It is set to 100% (1.0) so that
-# tiled windows get the full logical width of the screen; the text sizes
-# below are raised by the old 1.25 scale to keep the same apparent size.
+# everything on screen. It is set to 100% (omarchy_monitor_scale, 1.0) so
+# that tiled windows get the full logical width of the screen; the text
+# sizes below are raised by the old 1.25 scale to keep the same apparent
+# size.
 #
-# GDK_SCALE (the same file's omarchy_gdk_scale) is the integer factor
-# X11/XWayland GTK apps read, since Hyprland doesn't scale XWayland windows.
-# It is kept at the monitor scale rounded to a whole number — the rule
-# `omarchy hyprland monitor scaling` applies — so a 100% scale isn't left
-# with GDK_SCALE=2 (which would draw those apps at double size). Wayland
-# GTK apps use the compositor's scale instead and ignore it.
+# GDK_SCALE (omarchy_gdk_scale) is the integer factor X11/XWayland GTK apps
+# read, since Hyprland doesn't scale XWayland windows. It is kept at the
+# monitor scale rounded to a whole number — the rule Omarchy's display panel
+# applies — so a 100% scale isn't left with Omarchy's default GDK_SCALE=2
+# (which would draw those apps at double size). Wayland GTK apps use the
+# compositor's scale instead and ignore it.
+#
+# Both go in a managed block of ~/.config/hypr/monitors.lua, as the
+# catch-all rule its Omarchy 4.6 template suggests (hl.monitor with
+# output = "") and hl.env("GDK_SCALE"): it loads after Omarchy's defaults
+# (scale = "auto", GDK_SCALE 2) and wins over them. A scale chosen for a
+# monitor in the display panel (~/.local/state/omarchy/monitors/settings)
+# still wins for that monitor, and then sets GDK_SCALE itself. Up to 4.5
+# the file had `local omarchy_monitor_scale` / `omarchy_gdk_scale`
+# variables; 4.6 dropped them, so lines setting them do nothing and are
+# removed.
 #
 # The GTK/GNOME UI font sizes (interface, document, monospace and window
 # title fonts) are set directly on their gsettings keys to GNOME's own
@@ -137,32 +147,20 @@
   tags: [text-size]
 
   tasks:
-    - name: Create ~/.config/hypr
-      ansible.builtin.file:
-        path: "{{ target_home }}/.config/hypr"
-        state: directory
-        mode: "0755"
+    - name: "Set the monitor scale ({{ omarchy_monitor_scale }}) and GDK_SCALE ({{ omarchy_gdk_scale }}) in monitors.lua"
+      ansible.builtin.include_tasks: tasks/hypr-user-block.yml
+      vars:
+        hypr_file: monitors.lua
+        hypr_marker: screen scale
+        hypr_block: |
+          hl.monitor({ output = "", mode = "preferred", position = "auto", scale = {{ omarchy_monitor_scale }} })
+          hl.env("GDK_SCALE", "{{ omarchy_gdk_scale }}")
 
-    - name: Create ~/.config/hypr/monitors.lua from the Omarchy default, if missing
-      ansible.builtin.copy:
-        src: /usr/share/omarchy/config/hypr/monitors.lua
-        dest: "{{ target_home }}/.config/hypr/monitors.lua"
-        remote_src: true
-        force: false
-        mode: "0644"
-
-    - name: "Set the Hyprland monitor scale factor to {{ omarchy_monitor_scale }}"
+    - name: Remove the scale variables Omarchy 4.6 no longer reads
       ansible.builtin.lineinfile:
         path: "{{ target_home }}/.config/hypr/monitors.lua"
-        regexp: "^local omarchy_monitor_scale = "
-        line: "local omarchy_monitor_scale = {{ omarchy_monitor_scale }}"
-      notify: reload Hyprland
-
-    - name: "Set GDK_SCALE (X11/XWayland GTK apps) to {{ omarchy_gdk_scale }}"
-      ansible.builtin.lineinfile:
-        path: "{{ target_home }}/.config/hypr/monitors.lua"
-        regexp: "^local omarchy_gdk_scale = "
-        line: "local omarchy_gdk_scale = {{ omarchy_gdk_scale }}"
+        regexp: "^local omarchy_(monitor|gdk)_scale = "
+        state: absent
       notify: reload Hyprland
 
     - name: Check the current text size (shell/GTK/terminals)

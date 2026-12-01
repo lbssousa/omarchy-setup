@@ -440,6 +440,14 @@ features:
     default: true
     revert: false
 
+  - id: drm-poll
+    group: hardware
+    title: No display connector polling (the BIOS-logo flash at login)
+    effect: adds the kernel parameter drm_kms_helper.poll=0 (group 99-drm-poll, boot images rebuilt); stops i915's connector poll from showing the firmware picture between the boot splash and the desktop on some boots
+    phases: [system]
+    default: false
+    revert: true
+
   - id: printer
     group: hardware
     title: EPSON L4160 printer

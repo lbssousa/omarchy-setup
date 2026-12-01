@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **`drm-poll` feature** (off by default, `just configure` > Hardware): adds
+  `drm_kms_helper.poll=0` to the kernel command line (`omarchy-boot-cmdline`,
+  boot images rebuilt). Stops the screen flashing back to the firmware (BIOS)
+  logo between Omarchy's boot splash and the desktop on some boots: i915's
+  periodic connector poll raised a hotplug event while the splash had let go of
+  DRM master. Turned off, it is removed.
 - **omarchy-multiuser v0.18.1** (was v0.17.0): the login screen's Hyprland
   runs an administrator's `greeter.d/hyprland.lua`.
 - **Login screen scale under greetd** (`text-size`): pinned again, through

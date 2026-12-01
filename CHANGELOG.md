@@ -12,7 +12,8 @@
   firmware logo, its black colours and the initcpio hook that put them in the
   boot image are removed (boot images rebuilt). Only the desktop theme remains.
   Reason: with Omarchy's own look the screen visibly flashes back to the
-  firmware picture between the splash and the desktop, under investigation.
+  firmware picture between the splash and the desktop on some boots (fixed by
+  the `drm-poll` feature).
 - **omarchy-multiuser v0.18.1** (was v0.17.0): the login screen's Hyprland
   runs an administrator's `greeter.d/hyprland.lua`.
 - **Login screen scale under greetd** (`text-size`): pinned again, through

@@ -1,0 +1,60 @@
+---
+# No connector polling in the kernel's display drivers (drm_kms_helper.poll=0),
+# as a group of kernel parameters of its own (omarchy-boot-cmdline, so it goes
+# to Limine's or systemd-boot's configuration alike).
+#
+# Why: Omarchy 4.6's boot splash lets go of DRM master between the splash and
+# the compositor (default/splash/hold). i915 polls its connectors about ten
+# seconds after it loads and raises a hotplug event; if that lands in the gap,
+# the kernel's fbdev client, with no master to stop it, puts the firmware's own
+# picture (the BIOS logo) on screen for about a second before the compositor
+# adopts the display. Whether it lands in the gap depends on how soon the disk
+# passphrase is typed, so it shows up only on some boots. With polling off, the
+# event never comes; hotplug interrupts, which i915 detects monitors with, still
+# work. Found with drm.debug=0x14 (the hotplug at ~13.6 s, then the commit of
+# the firmware framebuffer, then Hyprland's full modeset).
+#
+# Turned off, the parameter is removed on the next run (revert).
+#
+# Usage: just apply drm-poll   (reboot for it to take effect)
+- name: Kernel parameter drm_kms_helper.poll=0
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  tags: [drm-poll]
+
+  vars:
+    feature_on: "{{ features['drm-poll'] | default(false) }}"
+    drm_poll_group: 99-drm-poll
+    drm_poll_params: drm_kms_helper.poll=0
+
+  tasks:
+    - name: Read the parameter group now in place
+      ansible.builtin.command: "omarchy-boot-cmdline get {{ drm_poll_group }}"
+      register: drm_poll_current
+      changed_when: false
+      failed_when: false
+
+    - name: Set the parameter group
+      ansible.builtin.command: "omarchy-boot-cmdline set {{ drm_poll_group }} {{ drm_poll_params }}"
+      become: true
+      register: drm_poll_set
+      changed_when: true
+      when:
+        - feature_on | bool
+        - drm_poll_current.stdout | trim != drm_poll_params
+
+    - name: Remove the parameter group
+      ansible.builtin.command: "omarchy-boot-cmdline unset {{ drm_poll_group }}"
+      become: true
+      register: drm_poll_unset
+      changed_when: true
+      when:
+        - not (feature_on | bool)
+        - drm_poll_current.stdout | trim != ''
+
+    - name: Rebuild the boot images for the next boot (omarchy-boot-rebuild)
+      ansible.builtin.command: omarchy-boot-rebuild
+      become: true
+      changed_when: true
+      when: drm_poll_set is changed or drm_poll_unset is changed

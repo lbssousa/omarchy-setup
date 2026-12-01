@@ -69,6 +69,9 @@
 - name: Goodix 538d fingerprint reader
   ansible.builtin.import_playbook: playbooks/system/libfprint.yml
 
+- name: "No display connector polling (kernel parameter)"
+  ansible.builtin.import_playbook: playbooks/system/drm-poll.yml
+
 - name: EPSON L4160 queue
   ansible.builtin.import_playbook: playbooks/system/printer.yml
 

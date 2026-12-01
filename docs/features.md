@@ -96,6 +96,7 @@ always applied.
 | Feature | Tag | Effect | Phases | Default | Revert |
 |---|---|---|---|---|---|
 | Goodix 538d fingerprint reader | `libfprint` | modifies libfprint (goodix538d fork); adds a desync watchdog and a pacman hook that pins the fork | system | on | no |
+| No display connector polling (the BIOS-logo flash at login) | `drm-poll` | adds the kernel parameter drm_kms_helper.poll=0 (group 99-drm-poll, boot images rebuilt); stops i915's connector poll from showing the firmware picture between the boot splash and the desktop on some boots | system | off | yes |
 | EPSON L4160 printer | `printer` | adds the driverless L4160 queue as the default printer | system, user | on | no |
 
 ## Boot and security (opt-in)

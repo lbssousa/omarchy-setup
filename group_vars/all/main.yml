@@ -537,7 +537,7 @@ omaskpass_legacy_plugin_link: "{{ target_home }}/.config/omarchy/plugins/{{ omas
 # Installed from a release tag of https://github.com/lbssousa/polkit-omarchy;
 # bump the ref to deploy a new release.
 polkit_agent_repo: https://github.com/lbssousa/polkit-omarchy.git
-polkit_agent_ref: v0.4.0
+polkit_agent_ref: v0.5.0
 polkit_agent_checkout_dir: "{{ target_home }}/src/polkit-omarchy"
 polkit_agent_verify_commit: false
 polkit_agent_signing_keys: "{{ omapin_signing_keys }}"
@@ -631,7 +631,7 @@ shared_checkout_dir: /opt/omarchy-setup
 # release. omarchy_multiuser_repo may also be a local checkout (with the tag in
 # it) before the repository is published.
 omarchy_multiuser_repo: https://github.com/lbssousa/omarchy-multiuser.git
-omarchy_multiuser_ref: v0.15.1
+omarchy_multiuser_ref: v0.17.0
 omarchy_multiuser_checkout_dir: "{{ target_home }}/src/omarchy-multiuser"
 omarchy_multiuser_verify_commit: false
 omarchy_multiuser_signing_keys: "{{ omapin_signing_keys }}"
@@ -1233,15 +1233,15 @@ omarchy_plugins:
   # manifest declares clonedFrom omarchy.agents, so enabling it makes the
   # shell disable the built-in (PluginRegistry.setEnabled): one Agents icon,
   # in the built-in's section. No tags yet: pinned to a commit of main,
-  # which is Omarchy 4.6's built-in verbatim plus two additions: the pace
-  # marker of omacom/omarchy#13870 (elapsed band, accent cursor, tooltip
-  # translated through the plugin's own i18n/ catalogs) and Gemini's weekly
-  # limit, read from AICode's quota summary because Cloud Code's leaves it
-  # out for AICode-routed accounts (omacom/omarchy#16906). Python stdlib only.
+  # which is Omarchy 4.6.0-rc2's built-in verbatim plus the pace marker of
+  # omacom/omarchy#13870 (elapsed band, accent cursor, tooltip translated
+  # through the plugin's own i18n/ catalogs). Gemini's weekly limit comes from
+  # the built-in collector (`agy -p /usage`, omacom/omarchy#20916), which
+  # needs the agy CLI signed in. Python stdlib only.
   - name: Agents
     repo: https://github.com/lbssousa/agents-omarchy.git
     id: lbssousa.agents
-    ref: 506a620f6b9bca7c37a118277da4f02d7f9af198
+    ref: 7132953252517f152816976948ae009954cde3ad
     section: right
     packages:
       - python

@@ -1002,9 +1002,10 @@ omarchy_text_size_px: 20
 omarchy_shell_font_px: 16
 
 # Hyprland monitor scale factor (playbooks/{system,user}/desktop.yml) — the
-# compositor-level "screen scale" applied to everything on screen. Fed
-# straight into hl.monitor({ scale = ... }) in
-# ~/.config/hypr/monitors.lua's omarchy_monitor_scale.
+# compositor-level "screen scale" applied to everything on screen. Written
+# to ~/.config/hypr/monitors.lua as the catch-all hl.monitor({ output = "",
+# scale = ... }) rule (a scale chosen in the display panel still wins for
+# its monitor).
 #
 # 1.0 (100%): at 1.25 a 1920px-wide screen is only 1536 logical px, so a
 # half-screen dwindle tile (749px) is narrower than some apps' ~800px
@@ -1018,8 +1019,8 @@ omarchy_monitor_scale: 1.0
 # under XWayland, where Hyprland doesn't scale windows
 # (xwayland.force_zero_scaling). Same rule as `omarchy hyprland monitor
 # scaling`: the monitor scale rounded to a whole number, so it follows
-# omarchy_monitor_scale. Written to ~/.config/hypr/monitors.lua's
-# omarchy_gdk_scale.
+# omarchy_monitor_scale. Written to ~/.config/hypr/monitors.lua as
+# hl.env("GDK_SCALE", ...).
 omarchy_gdk_scale: "{{ omarchy_monitor_scale | float | round | int }}"
 
 # Monitor scale of the SDDM greeter (playbooks/system/desktop.yml, feature

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Removed `playbooks/system/sddm.yml`: Omarchy 4.6 logs in with greetd, and
+  omarchy-multiuser starts it with its own configuration. The play only
+  checked for the multi-user SDDM theme and ran `omarchy-mu-sddm-guard` to
+  drop SDDM's `autologin.conf`, which greetd doesn't read.
+
 - **fingerprint-omarchy 1.0.0** (was 0.3.0): a fork of Omarchy 4.6's
   fingerprint panel that takes its place, so Setup › Security › Fingerprint
   and the first-run invitation open it with no menu override (the one earlier

@@ -648,7 +648,6 @@ omarchy_multiuser_path_units:
   - omarchy-mu-sddm-guard.path
   - omarchy-mu-sddm-sync.path
   - omarchy-mu-apply-lock.path
-omarchy_multiuser_theme: omarchy-multiuser
 
 # openssh with askpass touch notifications (playbooks/system/openssh-askpass.yml)
 # — Arch's openssh rebuilt with files/openssh/askpass-notify.patch.

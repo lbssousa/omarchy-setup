@@ -28,7 +28,8 @@
 #     0.11.0) omarchy-mu-menu-sync.path, which rewrites the menu entries in
 #     the Omarchy language when it changes;
 #
-# and runs each once. SDDM itself is handled by system/sddm.yml.
+# and runs each once. The login screen is the package's own: under greetd it
+# starts greetd with its own configuration, which needs nothing from here.
 #
 # Usage: just apply omarchy-multiuser
 - name: omarchy-multiuser (multi-user forks of Omarchy's tools)

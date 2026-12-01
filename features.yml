@@ -88,7 +88,7 @@ features:
   - id: omarchy-multiuser
     group: accounts
     title: omarchy-multiuser
-    effect: adds forks of Omarchy's single-owner tools (a LUKS key per person that picks them at boot, a password-only greeter, per-user FIDO2/fingerprint, migrations, child accounts and blocked apps); modifies SDDM (autologin only for whoever unlocked the disk, greeter scale 100%) and the initramfs
+    effect: adds forks of Omarchy's single-owner tools (a LUKS key per person that picks them at boot, a password-only greeter, per-user FIDO2/fingerprint, migrations, child accounts and blocked apps); modifies the greetd login screen (a password that finds the account, one automatic login for whoever unlocked the disk) and the initramfs
     phases: [system, user]
     default: false
     revert: false

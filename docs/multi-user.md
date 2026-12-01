@@ -136,9 +136,11 @@ with files in `/etc/omarchy-multiuser/greeter.d/`, which replace Omarchy's
 window files at each start; feature `bgrt-theme` puts the firmware logo there,
 on black with a white password field, whatever theme anyone picked.
 
-Its scale is Hyprland's automatic one. `omarchy_greeter_monitor_scale`
-(feature `text-size`) still only sets SDDM's login screen, which greetd
-replaced.
+Its scale is 100% (`omarchy_greeter_monitor_scale`, feature `text-size`),
+whatever scale each user picks for their own session: `text-size` writes the
+monitor rule to `greeter.d/hyprland.lua`, which the greeter's Hyprland runs
+(omarchy-multiuser 0.18.0 on). Without that file Hyprland picks a scale from
+the panel's DPI.
 
 ## The lock screen
 

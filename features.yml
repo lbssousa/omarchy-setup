@@ -485,7 +485,7 @@ features:
   - id: bgrt-theme
     group: extras
     title: BGRT boot theme
-    effect: adds an Omarchy theme from the firmware logo, and puts that logo on the boot splash and the login screen (Plymouth and SDDM themes, or, under greetd, Omarchy's splash and omarchy-multiuser's login screen), on black with a white password field whatever theme anyone picked
+    effect: adds an Omarchy theme from the firmware logo, and puts that logo on Omarchy's boot splash and omarchy-multiuser's login screen, on black with a white password field whatever theme anyone picked
     phases: [system, user]
     default: false
     revert: false

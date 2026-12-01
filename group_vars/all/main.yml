@@ -895,10 +895,10 @@ secureboot_systemd_boot_efi: /usr/lib/systemd/boot/efi/systemd-bootx64.efi
 secureboot_fallback_efi: BOOTX64.EFI
 
 # BGRT-derived boot theme (playbooks/{system,user}/bgrt-theme.yml — not part of
-# `just setup`, run explicitly). Builds an Omarchy desktop theme and a
-# standalone Plymouth theme, both derived from this machine's own UEFI
-# BGRT boot logo (/sys/firmware/acpi/bgrt/*), so the same picture stays
-# on screen from firmware through Plymouth to the Hyprlock lock screen.
+# `just setup`, run explicitly). Builds an Omarchy desktop theme and the boot
+# splash's and login screen's look from this machine's own UEFI BGRT boot logo
+# (/sys/firmware/acpi/bgrt/*), so the same picture stays on screen from the
+# firmware to the login screen.
 bgrt_sysfs_dir: /sys/firmware/acpi/bgrt
 bgrt_sysfs_image: "{{ bgrt_sysfs_dir }}/image"
 bgrt_sysfs_yoffset: "{{ bgrt_sysfs_dir }}/yoffset"
@@ -907,42 +907,21 @@ bgrt_omarchy_theme_name: bgrt
 bgrt_omarchy_theme_dir: "{{ target_home }}/.config/omarchy/themes/{{ bgrt_omarchy_theme_name }}"
 # Where the system phase builds the Omarchy theme for every user to copy.
 bgrt_shared_theme_dir: "/usr/local/share/omarchy-setup/themes/{{ bgrt_omarchy_theme_name }}"
-bgrt_plymouth_theme_name: omarchy-bgrt
-bgrt_plymouth_theme_dir: "/usr/share/plymouth/themes/{{ bgrt_plymouth_theme_name }}"
-# pacman hook that puts the theme back after an omarchy-settings upgrade
-# resets plymouthd.conf to Theme=omarchy (its etc-overrides), and the
-# script it runs.
-bgrt_pacman_hook_path: /etc/pacman.d/hooks/95-omarchy-bgrt-plymouth.hook
-bgrt_plymouth_restore_bin: /usr/local/bin/omarchy-bgrt-plymouth-restore
-# The stock "omarchy" Plymouth theme template Omarchy itself ships —
-# read-only source for the assets that just need recoloring.
+# Omarchy's own boot logo and password field images — read-only sources for
+# the small wordmark and the preview's layout.
 bgrt_plymouth_stock_dir: /usr/share/omarchy/default/plymouth
 bgrt_wordmark_width: 320
-# Gaps around the (hidden, until unlocking starts) password entry
-# field, same values omarchy-bgrt.script itself uses to place the
-# entry field below the logo and the wordmark below the entry field.
+# Gaps between the logo, the password field and the wordmark in the preview.
 bgrt_entry_gap_above: 40
 bgrt_entry_gap_below: 30
-# Style > Unlock menu preview canvas — same size every Omarchy theme's
-# own preview-unlock.png uses.
+# The theme's preview canvas.
 bgrt_preview_width: 1920
 bgrt_preview_height: 1080
-# Standalone SDDM greeter theme built alongside it, laid out like
-# omarchy-bgrt.script, and the sddm.conf.d drop-in that selects it.
-bgrt_sddm_theme_name: omarchy-bgrt
-bgrt_sddm_theme_dir: "/usr/share/sddm/themes/{{ bgrt_sddm_theme_name }}"
-bgrt_sddm_conf_path: /etc/sddm.conf.d/zz-omarchy-setup-bgrt.conf
-# Where earlier versions put it, before it sorted after omarchy-multiuser's.
-bgrt_sddm_old_conf_path: /etc/sddm.conf.d/zz-omarchy-bgrt.conf
-# Password field, lock and bullets after a failed login: the theme's red
-# (playbooks/files/bgrt-colors.toml).
-bgrt_sddm_failed_color: "#ff5555"
-# Omarchy after 4.6 (greetd): the boot splash and the login screen are
-# Omarchy's own window, where the logo and the colours can be swapped. A
-# Logo.qml built for this machine, with its images, and a SplashColors.qml with
-# fixed colours, kept here; an initcpio hook copies them into the boot image
-# after omarchy-splash, and omarchy-multiuser's login screen copies them from
-# its greeter.d.
+# The boot splash and the login screen are Omarchy's own window, where the
+# logo and the colours can be swapped. A Logo.qml built for this machine, with
+# its images, and a SplashColors.qml with fixed colours, kept here; an initcpio
+# hook copies them into the boot image after omarchy-splash, and
+# omarchy-multiuser's login screen copies them from its greeter.d.
 bgrt_splash_ui_probe: /usr/share/omarchy/default/splash/ui/Splash.qml
 bgrt_splash_dir: /usr/local/share/omarchy-setup/bgrt-splash
 bgrt_splash_hook_name: omarchy-setup-bgrt-splash
@@ -952,12 +931,23 @@ bgrt_multiuser_greeter_probe: /usr/share/omarchy-multiuser/greeter/greeter
 bgrt_multiuser_greeter_dir: /etc/omarchy-multiuser/greeter.d
 # The splash's and login screen's colours, whatever theme anyone has: black
 # behind the firmware logo, the password field white, red after a wrong
-# password (the Plymouth and SDDM themes' bgrt_sddm_failed_color).
+# password (the theme's red, playbooks/files/bgrt-colors.toml).
 bgrt_splash_colors:
   background: "#000000"
   foreground: "#ffffff"
   accent: "#ffffff"
-  error: "{{ bgrt_sddm_failed_color }}"
+  error: "#ff5555"
+# What the Plymouth and SDDM themes of Omarchy 4.5 left, which the play
+# removes: the two themes, the sddm.conf.d drop-in that selected the SDDM one
+# (and where earlier versions put it), and the pacman hook, with its script,
+# that restored the Plymouth one after omarchy-settings upgrades.
+bgrt_plymouth_theme_name: omarchy-bgrt
+bgrt_plymouth_theme_dir: "/usr/share/plymouth/themes/{{ bgrt_plymouth_theme_name }}"
+bgrt_sddm_theme_dir: /usr/share/sddm/themes/omarchy-bgrt
+bgrt_sddm_conf_path: /etc/sddm.conf.d/zz-omarchy-setup-bgrt.conf
+bgrt_sddm_old_conf_path: /etc/sddm.conf.d/zz-omarchy-bgrt.conf
+bgrt_pacman_hook_path: /etc/pacman.d/hooks/95-omarchy-bgrt-plymouth.hook
+bgrt_plymouth_restore_bin: /usr/local/bin/omarchy-bgrt-plymouth-restore
 
 # Hyprland scrolling-layout column resize step (playbooks/{system,user}/desktop.yml).
 hypr_scrolling_colresize_step: 0.1

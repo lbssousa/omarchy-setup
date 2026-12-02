@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **omarchy-multiuser v0.18.3** (was v0.18.2): the greetd login screen can
+  read `/etc/omarchy-multiuser/greeter.d/` again, so the scale pinned by
+  `text-size` takes effect.
 - **Agents plugin resynced with Omarchy 4.6.0-rc3** (agents-omarchy
   `ce4b368`, was `7132953`): the bar icon alerts only on the plan's own
   quota, the delete button is redrawn and reachable by keyboard,

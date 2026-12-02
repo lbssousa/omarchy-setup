@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Agents plugin resynced with Omarchy 4.6.0-rc3** (agents-omarchy
+  `ce4b368`, was `7132953`): the bar icon alerts only on the plan's own
+  quota, the delete button is redrawn and reachable by keyboard,
+  notifications show the agent's logo, local model offers use `ram_gib` and
+  both Thinking Machines marks are new. The pace marker stays.
 - **omarchy-multiuser v0.18.2** (was v0.18.1): resynced with Omarchy
   4.6.0-rc3; opening the laptop lid lights the lock screen of the session on
   screen, and *Update > Secure Bootloader* is an administrators' entry.

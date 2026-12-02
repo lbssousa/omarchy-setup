@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **abutre's web apps are Omarchy's own again** (`pwa: false`): the PWA policy
+  is machine-wide, so every Chrome profile got the apps and each showed up
+  twice in the launcher. Microsoft Teams, which Omarchy doesn't ship, is made
+  by hand.
 - **`drm-poll` feature** (off by default, `just configure` > Hardware): adds
   `drm_kms_helper.poll=0` to the kernel command line (`omarchy-boot-cmdline`,
   boot images rebuilt). Stops the screen flashing back to the firmware (BIOS)

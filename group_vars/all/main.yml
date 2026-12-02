@@ -1244,7 +1244,7 @@ omarchy_plugins:
   # manifest declares clonedFrom omarchy.agents, so enabling it makes the
   # shell disable the built-in (PluginRegistry.setEnabled): one Agents icon,
   # in the built-in's section. No tags yet: pinned to a commit of main,
-  # which is Omarchy 4.6.0-rc2's built-in verbatim plus the pace marker of
+  # which is Omarchy 4.6.0-rc3's built-in verbatim plus the pace marker of
   # omacom/omarchy#13870 (elapsed band, accent cursor, tooltip translated
   # through the plugin's own i18n/ catalogs). Gemini's weekly limit comes from
   # the built-in collector (`agy -p /usage`, omacom/omarchy#20916), which
@@ -1252,7 +1252,7 @@ omarchy_plugins:
   - name: Agents
     repo: https://github.com/lbssousa/agents-omarchy.git
     id: lbssousa.agents
-    ref: 7132953252517f152816976948ae009954cde3ad
+    ref: ce4b3683a56e1ca823bfdf66aa08cb58117381eb
     section: right
     packages:
       - python

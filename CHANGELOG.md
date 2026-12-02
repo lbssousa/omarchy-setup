@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **omarchy-multiuser v0.18.2** (was v0.18.1): resynced with Omarchy
+  4.6.0-rc3; opening the laptop lid lights the lock screen of the session on
+  screen, and *Update > Secure Bootloader* is an administrators' entry.
 - **abutre's web apps are Omarchy's own again** (`pwa: false`): the PWA policy
   is machine-wide, so every Chrome profile got the apps and each showed up
   twice in the launcher. Microsoft Teams, which Omarchy doesn't ship, is made

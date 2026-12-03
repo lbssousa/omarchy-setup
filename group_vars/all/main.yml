@@ -895,6 +895,8 @@ secureboot_boot_store: "{{ boot_store }}"
 secureboot_sbctl_db_dir: /var/lib/sbctl/keys/db
 secureboot_systemd_boot_efi: /usr/lib/systemd/boot/efi/systemd-bootx64.efi
 secureboot_fallback_efi: BOOTX64.EFI
+# What `bootctl update` installs; Omarchy's systemd-boot-omarchy-signed ships it too.
+secureboot_signed_loader: "{{ secureboot_systemd_boot_efi }}.signed"
 
 # BGRT-derived boot theme (playbooks/{system,user}/bgrt-theme.yml — not part of
 # `just setup`, run explicitly). Builds an Omarchy desktop theme and the boot

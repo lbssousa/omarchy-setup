@@ -6,6 +6,14 @@ firmware/boot, so it only runs when called explicitly:
 `just apply secureboot` (or `./run-empowered.sh ansible-playbook
 playbooks/system/secureboot.yml`).
 
+## Omarchy's own Secure Boot
+
+Omarchy 4.6.0rc3 added an opt-in Secure Boot with a loader and kernel Omarchy
+signs (`omarchy-boot-secure`). This playbook ends without signing once it is
+enabled, and refuses to run while a package owns
+`systemd-bootx64.efi.signed`. Moving a machine from this playbook's keys to it,
+and what that trades away: [secureboot-omarchy.md](secureboot-omarchy.md).
+
 ## Prerequisites
 
 - **Limine** with `limine-mkinitcpio-hook` (`limine-entry-tool`) — the

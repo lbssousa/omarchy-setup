@@ -2,16 +2,21 @@
 # abutre's own settings, loaded by scripts/run-phase.sh (-e @users/abutre.yml)
 # in both phases. Extra vars: these win over group_vars/all/*.
 
-# Omarchy's web apps (see webapps in group_vars/all/main.yml for the fields).
-# pwa: false keeps them native, as omarchy-launch-webapp windows: the PWA
-# policy applies to every Chrome profile, so each PWA showed up twice in the
-# launcher. Omarchy has no Microsoft Teams launcher or keybind: both are made
-# by hand (omarchy webapp install, ~/.config/hypr/bindings.lua).
+# Omarchy's web apps, rebuilt with the default browser (Google Chrome PWAs,
+# or Brave PWAs or Firefox Taskbar Tabs), each in its own container where
+# supported (see webapps in group_vars/all/main.yml for the fields). pwa:
+# Chrome's own installability check (2026-11-12, signed out) passed for
+# YouTube, Teams, Maps and Messages. WhatsApp's and Photos' policy installs
+# (2026-11-12, signed in) got their manifests and icons, the real PWAs. The
+# PWA policy reaches every Chrome profile: meant for a Chrome with the
+# personal profile alone, or each other one shows every PWA again in the
+# launcher. icon: the name Omarchy's icon sets draw (`omarchy icons set`).
 webapps:
   - label: YouTube
     desktop_name: YouTube
     url: https://www.youtube.com
-    pwa: false
+    pwa: true
+    icon: youtube
     # www.youtube.com redirects Chrome's installer to a sign-in prompt, which
     # leaves only a placeholder; this is the page Chrome's own preinstalled
     # YouTube app installs from.
@@ -21,7 +26,8 @@ webapps:
   - label: WhatsApp
     desktop_name: WhatsApp Web
     url: https://web.whatsapp.com
-    pwa: false
+    pwa: true
+    icon: whatsapp
     container: Facebook
     keybind: "SUPER + SHIFT + ALT + G"
   - label: Microsoft Teams
@@ -30,25 +36,29 @@ webapps:
     # outside that PWA's scope (/v2/), and Chrome shows its out-of-scope bar.
     # This manifest's scope covers both.
     url: https://teams.cloud.microsoft
-    pwa: false
+    pwa: true
+    icon: microsoft-teams
     container: Microsoft
     keybind: "SUPER + SHIFT + ALT + T"
   - label: Google Maps
     desktop_name: Google Maps
     url: https://www.google.com/maps
-    pwa: false
+    pwa: true
+    icon: google-maps
     container: Google
     keybind: "SUPER + SHIFT + S"
   - label: Google Photos
     desktop_name: Google Photos
     url: https://photos.google.com
-    pwa: false
+    pwa: true
+    icon: google-photos
     container: Google
     keybind: "SUPER + SHIFT + P"
   - label: Google Messages
     desktop_name: Google Messages
     url: https://messages.google.com/web
-    pwa: false
+    pwa: true
+    icon: google-messages
     container: Google
     keybind: "SUPER + SHIFT + CTRL + G"
 

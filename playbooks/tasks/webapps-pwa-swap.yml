@@ -48,6 +48,24 @@
       (pwa_engine.binary in pwa_existing_exec.stdout and '--app-id=' in pwa_existing_exec.stdout)
       or (pwa_known[webapp.label] | default({})).get('engine') == webapps_engine
 
+# An id from the state file alone may be of an app the browser has since
+# uninstalled (its policy was gone): the policy installs it again, and only
+# the wait below catches the shortcut it then writes.
+- name: "[{{ webapp.label }}] See whether the browser still has the app of a remembered id"
+  ansible.builtin.stat:
+    path: >-
+      {{ target_xdg_config_home }}/{{ pwa_engine.config_dir }}/{{ webapps_pwa_profile_directory }}/Web Applications/Manifest Resources/{{ pwa_app_id }}
+  register: pwa_remembered_app
+  when:
+    - pwa_app_id | default('') | length > 0
+    - "'--app-id=' ~ pwa_app_id not in pwa_existing_exec.stdout"
+
+- name: "[{{ webapp.label }}] Drop the id of an app it no longer has"
+  ansible.builtin.set_fact:
+    pwa_app_id: ""
+    pwa_shortcut_icon: ""
+  when: not (pwa_remembered_app.stat | default({})).get('exists', true)
+
 - name: "[{{ webapp.label }}] Find the app id from the browser's own shortcut"
   when: pwa_app_id | default('') | length == 0
   block:
@@ -129,6 +147,15 @@
         pwa_omarchy_launchers.results | selectattr('rc', 'eq', 0) | list | length > 0
         or ('Exec=' ~ pwa_exec) != pwa_existing_exec.stdout
       changed_when: true
+      notify: refresh the applications database
+
+    # A launcher kept as it was (same Exec=) still follows a changed icon.
+    - name: "[{{ webapp.label }}] Point Icon= at its icon"
+      ansible.builtin.lineinfile:
+        path: "{{ webapps_desktop_dir }}/{{ webapp.label }}.desktop"
+        regexp: "^Icon="
+        line: "Icon={{ webapp.icon }}"
+      when: webapp.icon is defined
       notify: refresh the applications database
 
     # The class of a PWA window under Wayland, which the dock and the

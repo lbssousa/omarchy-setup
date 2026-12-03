@@ -148,6 +148,8 @@ chromium_browsers:
 #                 the site to, or the extension reopens it in the main window)
 #   keybind       Hyprland key that opens it (optional)
 #   manifest_hint Name= the browser gives its shortcut, when it isn't desktop_name
+#   icon          the PWA launcher's Icon=: an icon name, so that Omarchy's
+#                 icon sets draw it (default: the browser's own PWA icon)
 #   pwa           true when the site serves a web app manifest Chrome accepts
 #                 (the install icon in the address bar, signed in): only those
 #                 become PWAs. Without it (default false) a PWA engine leaves

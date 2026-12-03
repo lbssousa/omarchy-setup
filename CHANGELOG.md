@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **abutre's web apps are Google Chrome PWAs again** (`pwa: true`), their
+  launchers under the icons of Omarchy's icon sets (new `icon` in each
+  `webapps` entry). The policy still reaches every Chrome profile: it is meant
+  for the personal one alone. A PWA whose id is remembered but which Chrome
+  has uninstalled is now waited for, so Chrome's own shortcut doesn't stay
+  beside the launcher.
 - **omarchy-multiuser v0.19.0** (was v0.18.3): the maker's logo no longer
   shows between the login screen and the desktop.
 - `docs/secureboot-omarchy.md` records the migration's first real run.

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **omarchy-multiuser v0.19.0** (was v0.18.3): the maker's logo no longer
+  shows between the login screen and the desktop.
 - `docs/secureboot-omarchy.md` records the migration's first real run.
 - **`secureboot` stays out of Omarchy's own Secure Boot**: with
   `omarchy-boot-secure` enabled it ends without signing anything, and it fails

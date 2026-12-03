@@ -3,8 +3,9 @@
 A plan for a machine that already runs Omarchy's systemd-boot with Secure Boot
 on and your own keys (`just apply secureboot`). Written from a read of
 `omarchy-boot-secure` v1.0.5, Omarchy 4.6.0rc3's `omarchy-boot-sync` and
-`docs/secure-boot.md`, and one Dell Inspiron 5490 on 2026-12-02. **The steps
-have not been run end to end.**
+`docs/secure-boot.md`, and run once on a Dell Inspiron 5490 on 2026-12-02:
+steps 0 to 6 worked as written, ending in 14 of 14 `status` checks. *Back out*
+was never exercised.
 
 ## Decide first
 
@@ -137,6 +138,10 @@ run0 omarchy-boot-sync verify
 run0 systemctl unmask systemd-boot-update.service
 ```
 
+It asks for confirmation; `--yes` skips it. Before the reboot, `status` fails
+*IOMMU*, *lockdown* and *kexec disabled*: the running command line is still the
+old one. The snapshots from before leave the boot menu.
+
 If `enable` fails, don't reboot until you know at which of its steps: before
 the last one the ESP still holds your loader (go to *Back out*).
 
@@ -177,9 +182,17 @@ before turning Secure Boot back on. The playbook signs only what sbctl doesn't
 track yet, so re-sign by hand if the loader still shows Omarchy's signature.
 Your keys were never removed; Omarchy's CA stays in db, harmlessly.
 
+## Seen on the run
+
+- Dell's *deployed* mode took the db append from User Mode.
+- `systemd-analyze compare-versions` puts `262.2-1-omarchy` above
+  `262.2-1-arch`, so masking the update service matters.
+- `--check` prints nothing when it passes.
+- After the reboot: systemd healthy, `linux-omarchy-nvidia-580xx` loaded on a
+  GeForce MX230, `just apply secureboot`'s play ends without signing.
+
 ## Not verified
 
-- Dell's *deployed* mode accepting the db append (`enable` reads it back and
-  stops if it didn't take).
-- `bootctl update`'s verdict on the two version strings.
-- Anything past step 0 on real hardware.
+- *Back out*, before or after `enable`.
+- The next kernel and systemd updates.
+- Suspend and resume.

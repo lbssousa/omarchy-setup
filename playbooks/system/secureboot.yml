@@ -30,8 +30,10 @@
 # systemd-boot. Without the bootloader feature, whatever Omarchy manages is
 # signed, as before.
 #
-# Omarchy's own Secure Boot (a Microsoft-signed shim, MOK) isn't needed with
-# your own keys enrolled, and isn't out yet anyway.
+# Omarchy's own Secure Boot (omarchy-boot-secure, 4.6.0rc3 on) signs the loader
+# and kernel centrally and must not be signed over with sbctl. Once it is
+# enabled, or once its signed loader package holds the .signed path, this play
+# leaves signing alone (docs/secureboot-omarchy.md has the migration).
 #
 # Two-step flow (two reboots) — changing the firmware's Secure Boot
 # state requires going into the BIOS manually, nothing in Linux can do
@@ -59,6 +61,43 @@
   tags: [secureboot]
 
   pre_tasks:
+    # Both checks only read. The boot store's state is world-readable.
+    - name: Look for Omarchy's own Secure Boot in the boot store
+      ansible.builtin.command:
+        argv: [grep, -qx, secure_boot=enabled, "{{ secureboot_boot_store }}/state"]
+      register: secureboot_omarchy_enabled
+      changed_when: false
+      failed_when: false
+
+    - name: "Say Omarchy's Secure Boot is enabled, and stop"
+      ansible.builtin.debug:
+        msg: >-
+          Omarchy's own Secure Boot is enabled (secure_boot=enabled): it
+          publishes a loader and kernel Omarchy signed, so nothing is signed
+          with sbctl here. Check it with `run0 omarchy-boot-secure status`.
+      when: secureboot_omarchy_enabled.rc == 0
+
+    - name: End this play under Omarchy's Secure Boot
+      ansible.builtin.meta: end_play
+      when: secureboot_omarchy_enabled.rc == 0
+
+    # systemd-boot-omarchy-signed ships the very path this play would write.
+    - name: Look for a package owning the signed systemd-boot loader
+      ansible.builtin.command:
+        argv: [pacman, -Qqo, "{{ secureboot_signed_loader }}"]
+      register: secureboot_loader_owner
+      changed_when: false
+      failed_when: false
+
+    - name: Fail rather than sign over a packaged loader
+      ansible.builtin.fail:
+        msg: >-
+          {{ secureboot_signed_loader }} belongs to
+          {{ secureboot_loader_owner.stdout | trim }}: a move to Omarchy's
+          Secure Boot is under way, and signing it with sbctl would break it.
+          Finish the move or take the package out (docs/secureboot-omarchy.md).
+      when: secureboot_loader_owner.rc == 0
+
     - name: Ask Omarchy which loaders it keeps boot images for
       ansible.builtin.command: omarchy-boot-backend --managed
       register: secureboot_backend
@@ -249,8 +288,8 @@
 
         - name: Sign systemd-boot for bootctl update (.signed)
           ansible.builtin.command:
-            argv: [sbctl, sign, -s, -o, "{{ secureboot_systemd_boot_efi }}.signed", "{{ secureboot_systemd_boot_efi }}"]
-          when: (secureboot_systemd_boot_efi ~ '.signed') not in secureboot_sbctl_files.stdout
+            argv: [sbctl, sign, -s, -o, "{{ secureboot_signed_loader }}", "{{ secureboot_systemd_boot_efi }}"]
+          when: secureboot_signed_loader not in secureboot_sbctl_files.stdout
           changed_when: true
 
         - name: Rebuild and publish the boot images, signed

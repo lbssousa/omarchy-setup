@@ -54,8 +54,7 @@
 #     package   the AUR package that installs them all (system phase)
 #     themes    id (the theme's folder in /usr/share/icons) and menu label
 #
-# boot: the boot loaders the bootloader feature offers; secureboot signs for
-#   the one chosen. `just configure` asks which one when the feature is on
+# boot: the boot loaders the bootloader feature offers. `just configure` asks which one when the feature is on
 #   and saves it as boot.loader in the choices file; unchosen, `default`
 #   applies. systemd-boot moves the machine there with Omarchy's
 #   omarchy-boot-switch (staged, a trial boot, then Limine removed at the
@@ -464,15 +463,6 @@ features:
     default: false
     revert: false
 
-  - id: secureboot
-    group: security
-    title: Secure Boot (sbctl)
-    effect: adds sbctl keys; signs for the boot loader the bootloader feature chose (or Omarchy's, without it) - modifies Limine (checksums, hash_mismatch_panic) or signs systemd-boot and has omarchy-boot-sync sign the boot images (signing=required)
-    phases: [system]
-    default: false
-    revert: false
-
-
   - id: gpg-yubikey
     group: security
     title: Yubikey GPG key
@@ -620,4 +610,4 @@ boot:
   default: limine
   loaders:
     - { id: limine, label: "Limine — Omarchy's loader (checksummed limine.conf)" }
-    - { id: systemd-boot, label: "systemd-boot — signed boot images (omarchy-boot-switch, two reboots)" }
+    - { id: systemd-boot, label: "systemd-boot — one UKI per boot image (omarchy-boot-switch, two reboots)" }

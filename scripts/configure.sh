@@ -170,7 +170,7 @@ if [[ ${feature_on[bibata-cursor]:-} == true ]]; then
 fi
 
 # --- Boot loader -----------------------------------------------------------
-# The loader the bootloader feature applies (and secureboot signs for), asked
+# The loader the bootloader feature applies, asked
 # only with the feature on (administrators only: it's a system feature).
 # Choosing systemd-boot moves the machine there with omarchy-boot-switch on
 # the next system run.

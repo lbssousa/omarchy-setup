@@ -10,12 +10,9 @@
   beside the launcher.
 - **omarchy-multiuser v0.19.0** (was v0.18.3): the maker's logo no longer
   shows between the login screen and the desktop.
-- `docs/secureboot-omarchy.md` records the migration's first real run.
-- **`secureboot` stays out of Omarchy's own Secure Boot**: with
-  `omarchy-boot-secure` enabled it ends without signing anything, and it fails
-  while a package owns `systemd-bootx64.efi.signed` (a migration under way).
-  The migration from your own sbctl keys is written up in
-  `docs/secureboot-omarchy.md`.
+- **The `secureboot` feature is gone**, with its playbook (Secure Boot with
+  your own sbctl keys) and walkthroughs: Secure Boot is Omarchy's own
+  (`omarchy-boot-secure`). `just apply secureboot` no longer exists.
 - **omarchy-multiuser v0.18.3** (was v0.18.2): the greetd login screen can
   read `/etc/omarchy-multiuser/greeter.d/` again, so the scale pinned by
   `text-size` takes effect.

@@ -1,8 +1,6 @@
 ---
 # The boot loader chosen in `just configure` (boot_loader: features.yml,
-# boot.loaders), applied with Omarchy's own omarchy-boot-switch. Runs before
-# the Secure Boot play (system/secureboot.yml), which signs for the loader
-# this one leaves the machine on.
+# boot.loaders), applied with Omarchy's own omarchy-boot-switch.
 #
 #   systemd-boot  omarchy-boot-switch --apply stages systemd-boot next to
 #                 Limine and has the firmware start it once (BootNext). The
@@ -17,10 +15,8 @@
 #                 gone and only a warning is left. The catalog's default never
 #                 reverts a switch started by hand.
 #
-# With Secure Boot already enforcing, apply this together with secureboot
-# (`just apply bootloader secureboot`, or both on in `just setup`): the trial
-# boot then starts a signed systemd-boot. Alone, an unsigned trial is refused
-# by the firmware and the machine comes back up on Limine.
+# With Secure Boot enforcing, signing is Omarchy's (omarchy-boot-secure), not
+# this repository's.
 #
 # Usage: just apply bootloader
 - name: Boot loader (Limine or systemd-boot, omarchy-boot-switch)

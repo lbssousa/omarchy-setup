@@ -102,11 +102,8 @@
 - name: BGRT boot theme (opt-in)
   ansible.builtin.import_playbook: playbooks/system/bgrt-theme.yml
 
-- name: Boot loader (opt-in), before Secure Boot signs it
+- name: Boot loader (opt-in)
   ansible.builtin.import_playbook: playbooks/system/bootloader.yml
-
-- name: Secure Boot (opt-in)
-  ansible.builtin.import_playbook: playbooks/system/secureboot.yml
 
 - name: /opt/omarchy-setup and omarchy-setup-user
   ansible.builtin.import_playbook: playbooks/system/shared-checkout.yml

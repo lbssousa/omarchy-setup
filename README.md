@@ -40,7 +40,7 @@ just configure   # gum menu: pick apps and features; offers to apply them
   uninstalled, Omarchy's own included (after a confirmation).
 - **Features**, by group: accounts and login, desktop tweaks, Omarchy shell
   plugins, development tools, Portuguese (Brazil), hardware, and opt-in
-  ones (Secure Boot, Homebrew, the BGRT boot theme,
+  ones (Homebrew, the BGRT boot theme,
   Google Drive, the Yubikey GPG key).
 
 fish is every account's login shell; that isn't a choice. Omarchy's web
@@ -66,8 +66,6 @@ their own user phase; the system phase follows the administrator's.
   the user phase only.
 - The libfprint playbook builds with `makepkg` on the host (no container);
   it replaces the official `libfprint`/`libfprint-git` via `pacman -U`.
-- The Secure Boot playbook covers Limine + limine-entry-tool and Omarchy's
-  systemd-boot.
 
 Neither `just` nor `ansible` need to be pre-installed: `./bootstrap.sh`
 installs `just`; `just setup` then installs `ansible` and the
@@ -175,8 +173,7 @@ safe.
 Not Ansible, run on their own: `just typesetting` (TeX Live, LilyPond and
 Gregorio on the host — see local-typesetting/README.md) and
 `just efi-cleanup` / `just efi-cleanup-apply` (list, then remove, UEFI boot
-entries left over from earlier installs). Secure
-Boot has a walkthrough: [docs/secureboot.md](docs/secureboot.md).
+entries left over from earlier installs).
 
 ## Structure
 
@@ -199,7 +196,7 @@ Boot has a walkthrough: [docs/secureboot.md](docs/secureboot.md).
 | `group_vars/all/users.yml` | The machine's accounts (`omarchy_users`); full names live in the untracked `local.yml` |
 | `group_vars/all/target.yml` | `target_user`/`target_home`: the account a run configures |
 | `users/<name>.yml` | Each user's own settings (see `users/README.md`), e.g. their web apps |
-| `docs/` | The feature catalog, the multi-user model, the Secure Boot walkthrough |
+| `docs/` | The feature catalog, the multi-user model |
 | `local-typesetting/` | TeX Live + LilyPond + Gregorio on the host (`just typesetting`) |
 | `requirements.yml` | Required Ansible collections |
 | `Justfile` | `just configure`, `setup`, `system`, `user`, `apply`, `check`, ... |

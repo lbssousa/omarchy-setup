@@ -568,6 +568,8 @@ apps:
   - id: video
     title: Video
     options:
+      - { id: obs-studio, label: OBS Studio, source: pacman, package: obs-studio, installed: true }
+      - { id: obs-studio-flatpak, label: OBS Studio, source: flatpak, flatpak: com.obsproject.Studio }
       - { id: artcraft, label: "ArtCraft: FilmCraft, EffectCraft", source: bundle, bundle: artcraft-launcher, note: "early alpha; the apps are picked in the ArtCraft Launcher, which installs them as host Flatpaks (its sandbox may talk to org.freedesktop.Flatpak)" }
 
   - id: editor

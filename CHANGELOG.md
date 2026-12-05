@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **omarchy-multiuser v0.19.1** (was v0.19.0): resynced with Omarchy
+  4.6.0-rc4; *Setup > Security > Secure Boot* is an administrators' entry.
 - **abutre's web apps are Google Chrome PWAs again** (`pwa: true`), their
   launchers under the icons of Omarchy's icon sets (new `icon` in each
   `webapps` entry). The policy still reaches every Chrome profile: it is meant

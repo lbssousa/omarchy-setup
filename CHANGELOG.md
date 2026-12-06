@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **omarchy-multiuser v0.19.2** (was v0.19.0): resynced with Omarchy
+  4.6.0-rc4, where *Setup > Security > Secure Boot* is an administrators'
+  entry (v0.19.1); the lock screen answers each password prompt once, so a
+  wrong password is no longer replayed into the next prompt (v0.19.2).
 - **abutre's web apps are Google Chrome PWAs again** (`pwa: true`), their
   launchers under the icons of Omarchy's icon sets (new `icon` in each
   `webapps` entry). The policy still reaches every Chrome profile: it is meant

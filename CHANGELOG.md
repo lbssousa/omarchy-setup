@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Bitwarden's SSH agent keeps SSH_AUTH_SOCK after a logout.** The play
+  that masks gcr-ssh-agent now also stops it and re-exports the variable:
+  masking left a running socket's `SSH_AUTH_SOCK` in the session, which uwsm
+  put back at logout, so the next login pointed at gcr instead of Bitwarden.
 - **omarchy-multiuser v0.19.2** (was v0.19.0): resynced with Omarchy
   4.6.0-rc4, where *Setup > Security > Secure Boot* is an administrators'
   entry (v0.19.1); the lock screen answers each password prompt once, so a

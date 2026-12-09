@@ -224,6 +224,10 @@ password_hypr_keybind: "SUPER + SHIFT + SLASH"
 gcr_ssh_agent_units:
   - gcr-ssh-agent.socket
   - gcr-ssh-agent.service
+# Omarchy's TPM SSH agent (Setup > Security > SSH, omacom/omarchy#22435). Its
+# migration makes it the SSH agent unless gcr-ssh-agent is enabled or this
+# socket is masked, so with Bitwarden's agent it stays masked.
+tpm_ssh_agent_unit: ssh-tpm-agent.socket
 
 # Bitwarden. Its docs recommend the Flatpak on Linux, for biometric unlock
 # and automatic updates (https://bitwarden.com/help/biometrics/). The

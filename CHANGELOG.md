@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **Bitwarden's SSH agent survives Omarchy's TPM SSH agent.** With Bitwarden
+  as the default password manager, `ssh-tpm-agent.socket` is masked: the
+  next Omarchy release's migration (omacom/omarchy#22435) would otherwise
+  make the TPM agent the SSH agent, since gcr's is masked here, and its
+  `environment.d/95-ssh-tpm-agent.conf` would override Bitwarden's
+  `SSH_AUTH_SOCK`. Switching away from Bitwarden unmasks it.
 - **Bitwarden's SSH agent keeps SSH_AUTH_SOCK after a logout.** The play
   that masks gcr-ssh-agent now also stops it and re-exports the variable:
   masking left a running socket's `SSH_AUTH_SOCK` in the session, which uwsm

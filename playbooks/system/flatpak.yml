@@ -66,6 +66,22 @@
       changed_when: flatpak_locales_missing.stdout | length > 0
       notify: update flatpak locales
 
+    - name: List the system installation's runtimes
+      ansible.builtin.command:
+        cmd: flatpak list --system --runtime --columns=ref
+      register: flatpak_runtimes_current
+      changed_when: false
+
+    # GTK 3 apps in the sandbox would otherwise fall back to light Adwaita
+    # under a dark host theme (see flatpak_gtk3_theme_refs).
+    - name: Install the GTK 3 theme extensions (system-wide)
+      ansible.builtin.command:
+        cmd: flatpak install --system --noninteractive -y {{ flatpak_flathub_remote }} {{ item }}
+      loop: "{{ flatpak_gtk3_theme_refs }}"
+      when: (item | regex_replace('^runtime/', '')) not in flatpak_runtimes_current.stdout_lines
+      changed_when: true
+      become: true
+
     - name: Install Bazaar (app store) from Flathub system-wide
       community.general.flatpak:
         name: "{{ flatpak_bazaar_id }}"

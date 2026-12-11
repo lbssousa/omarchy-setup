@@ -19,6 +19,16 @@ flatpak_flathub_remote: flathub
 flatpak_flathub_repo_url: https://flathub.org/repo/flathub.flatpakrepo
 # Bazaar — a Flathub app-store frontend.
 flatpak_bazaar_id: io.github.kolunmi.Bazaar
+# GTK 3 themes for Flatpak apps. Inside the sandbox GTK 3 takes the host's
+# gtk-theme from the Settings portal (Adwaita-dark under Omarchy's dark
+# themes), but Adwaita-dark isn't built into GTK 3 (on the host it comes
+# from gnome-themes-extra), so without this extension GTK 3 falls back to
+# light Adwaita: the Bitwarden Flatpak's window menu bar came up light under
+# a dark UI (which follows the portal's color-scheme instead). Flatpak only
+# installs the host theme's extension on its own when run as the user, never
+# under become, where it reads root's settings.
+flatpak_gtk3_theme_refs:
+  - runtime/org.gtk.Gtk3theme.Adwaita-dark/x86_64/3.22
 # Flatpak desktop entries are exported to these dirs; Quickshell's
 # DesktopEntries (the Omarchy app library) only scans the dirs named in
 # XDG_DATA_DIRS, which the graphical session doesn't get from

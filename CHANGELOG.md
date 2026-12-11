@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **The Bitwarden Flatpak's menu bar follows the dark theme.** The flatpak
+  play installs `org.gtk.Gtk3theme.Adwaita-dark`: GTK 3 in the sandbox got
+  `Adwaita-dark` from the portal but had no such theme, so it fell back to
+  light Adwaita under Bitwarden's dark UI.
 - **Bitwarden's SSH agent survives Omarchy's TPM SSH agent.** With Bitwarden
   as the default password manager, `ssh-tpm-agent.socket` is masked: the
   next Omarchy release's migration (omacom/omarchy#22435) would otherwise

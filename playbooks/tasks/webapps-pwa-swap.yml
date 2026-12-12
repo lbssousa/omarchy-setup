@@ -66,13 +66,16 @@
     pwa_shortcut_icon: ""
   when: not (pwa_remembered_app.stat | default({})).get('exists', true)
 
+# Besides the manifest's name, the shortcut may carry the site's url or bare
+# host name (web.whatsapp.com): what the browser calls the app until it has
+# read the manifest.
 - name: "[{{ webapp.label }}] Find the app id from the browser's own shortcut"
   when: pwa_app_id | default('') | length == 0
   block:
     - name: "[{{ webapp.label }}] Wait for the browser to install {{ webapp.url }}"
       ansible.builtin.shell: |
         set -o pipefail
-        grep -il "^Name=\({{ webapp.manifest_hint | default(webapp.desktop_name | default(webapp.label)) }}\|{{ webapp.url }}/\?\)$" \
+        grep -il "^Name=\({{ webapp.manifest_hint | default(webapp.desktop_name | default(webapp.label)) }}\|{{ webapp.url }}/\?\|{{ webapp.url | urlsplit('hostname') }}\)$" \
           {{ webapps_desktop_dir | quote }}/{{ pwa_engine.shortcut_prefix }}-*-{{ webapps_pwa_profile_directory }}.desktop 2>/dev/null | head -1
       args:
         executable: /bin/bash

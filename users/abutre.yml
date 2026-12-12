@@ -8,9 +8,8 @@
 # Chrome's own installability check (2026-11-12, signed out) passed for
 # YouTube, Teams, Maps and Messages. WhatsApp's and Photos' policy installs
 # (2026-11-12, signed in) got their manifests and icons, the real PWAs. The
-# PWA policy reaches every Chrome profile: meant for a Chrome with the
-# personal profile alone, or each other one shows every PWA again in the
-# launcher. icon: the name Omarchy's icon sets draw (`omarchy icons set`).
+# PWA policy reaches every Chrome profile; the other profiles' shortcuts are
+# hidden from the launcher (user/apps/webapps.yml). icon: the name Omarchy's icon sets draw (`omarchy icons set`).
 webapps:
   - label: YouTube
     desktop_name: YouTube
@@ -56,6 +55,7 @@ webapps:
     keybind: "SUPER + SHIFT + P"
   - label: Google Messages
     desktop_name: Google Messages
+    manifest_hint: Messages
     url: https://messages.google.com/web
     pwa: true
     icon: google-messages

@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **Each PWA shows once in the launcher.** The PWA policy reaches every
+  Chrome profile; the other profiles' shortcuts for the same web apps are now
+  hidden (`NoDisplay=true`).
+- **WhatsApp and Google Messages replace Omarchy's launchers too.** Their
+  PWAs were installed but never recognized, so Omarchy's launchers stayed
+  beside Chrome's shortcuts: Messages' manifest is named just `Messages`
+  (now its `manifest_hint`), and a shortcut still named after the site's bare
+  host name (`web.whatsapp.com`) is now accepted.
 - **The Bitwarden Flatpak's menu bar follows the dark theme.** The flatpak
   play installs `org.gtk.Gtk3theme.Adwaita-dark`: GTK 3 in the sandbox got
   `Adwaita-dark` from the portal but had no such theme, so it fell back to

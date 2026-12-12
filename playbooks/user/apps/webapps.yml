@@ -233,6 +233,32 @@
                 content: "{{ pwa_known | combine(pwa_known_new | default({})) | to_nice_json(indent=2) }}\n"
                 mode: "0644"
 
+            # The machine policy reaches every profile of the browser, and each
+            # one writes its own shortcuts. Deleted, the browser would write
+            # them again; hidden, they stay out of the launcher and still work.
+            # Only these apps': a PWA installed by hand in another profile
+            # keeps its shortcut. The browser drops NoDisplay when it rewrites
+            # a shortcut (the app's name or icon changed): the next run puts
+            # it back.
+            - name: Find the same PWAs' shortcuts of the browser's other profiles
+              ansible.builtin.find:
+                paths: "{{ webapps_desktop_dir }}"
+                patterns: "{{ pwa_app_ids.values() | map('regex_replace', '^(.*)$', pwa_engine.shortcut_prefix ~ '-\\1-*.desktop') | list }}"
+                excludes: "*-{{ webapps_pwa_profile_directory }}.desktop"
+              register: pwa_other_profiles
+              when: pwa_app_ids | default({}) | length > 0
+
+            - name: Hide them from the launcher
+              ansible.builtin.lineinfile:
+                path: "{{ item.path }}"
+                regexp: "^NoDisplay="
+                line: "NoDisplay=true"
+                insertafter: '^\[Desktop Entry\]'
+              loop: "{{ pwa_other_profiles.files | default([]) }}"
+              loop_control:
+                label: "{{ item.path | basename }}"
+              notify: refresh the applications database
+
             # The policy's default_launch_container: window loses to a display
             # mode the browser already has for the app: YouTube's app id is the
             # one Chrome preinstalls in "open in a tab" mode, so its launcher

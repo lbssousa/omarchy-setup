@@ -502,8 +502,8 @@ unprivileged_build: setpriv --inh-caps=-all --ambient-caps=-all --
 # omapin (playbooks/{system,user}/plugins.yml) — GnuPG prompts in the polkit-style
 # omarchy-shell dialog. Built as an Arch package from the repo's own
 # packaging/PKGBUILD with rustup's cargo, for the binary; the shell plugin is
-# installed per user from the Omarchy plugin marketplace, pinned to the same
-# release tag (the commit the marketplace approved).
+# installed per user from the Omarchy plugin marketplace's listing, pinned to
+# the same release tag, which may be ahead of the commit verified there.
 omapin_repo: https://github.com/lbssousa/omapin.git
 # Pinned to a release tag, never a branch. Bump this to deploy a new release.
 omapin_ref: v0.5.0

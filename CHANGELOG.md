@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **polkit-omarchy v0.6.0** (was v0.5.0): with a security key that asks for a
+  PIN, a second attempt after a wrong password shows the key instead of
+  staying on "Checking...". While waiting for the touch, the dialog shows
+  just a key icon, as in omacom/omarchy#16094; a custom `cue_prompt` is no
+  longer read.
 - **Each PWA shows once in the launcher.** The PWA policy reaches every
   Chrome profile; the other profiles' shortcuts for the same web apps are now
   hidden (`NoDisplay=true`).

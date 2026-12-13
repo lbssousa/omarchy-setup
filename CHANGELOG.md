@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **omapin v0.5.0** (was v0.4.3): the dialog can save a key's passphrase in
+  the keyring, off until turned on in the prompt. Passphrases
+  `pinentry-gnome3` saved there are now used without a prompt;
+  `no-allow-external-cache` in `~/.gnupg/gpg-agent.conf` turns both off.
 - **polkit-omarchy v0.6.0** (was v0.5.0): with a security key that asks for a
   PIN, a second attempt after a wrong password shows the key instead of
   staying on "Checking...". While waiting for the touch, the dialog shows

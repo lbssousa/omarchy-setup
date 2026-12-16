@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **The solar night light no longer needs uwsm.** `nightlight-solar-sync`
+  restarts hyprsunset with `systemd-run` instead of `uwsm app -t service`:
+  uwsm left Omarchy after 4.6.1 (omacom/omarchy#22226), so a fresh install
+  has none. It also waits for the old hyprsunset to exit first. Otherwise
+  Hyprland can refuse the new one ("A CTM manager is already running"), which
+  happened in 3 of 5 runs in a 4.6.1 VM.
 - **omarchy-multiuser v0.22.1** (was v0.19.2): coming back to your own
   desktop through greetd's login screen (after *Switch user*) asks for the
   password once. Root unlocks it from the login screen's PAM stack, only

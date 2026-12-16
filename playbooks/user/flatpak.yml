@@ -10,7 +10,8 @@
 # session.
 #
 # Bazaar opens two windows when launched from the Omarchy shell, which runs
-# `uwsm-app -- gtk-launch <id>.desktop`: gtk-launch pings the app's D-Bus
+# `omarchy-launch-app -- gtk-launch <id>.desktop` (`uwsm-app` up to Omarchy
+# 4.6.1): gtk-launch pings the app's D-Bus
 # name before running the desktop entry's Exec, and that ping bus-activates
 # Bazaar's own service file (a bazaar-daemon that opens a window); the Exec
 # then starts a second bazaar-daemon, which asks the first one to relaunch,

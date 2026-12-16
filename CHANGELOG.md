@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **The solar night light no longer needs uwsm.** `nightlight-solar-sync`
+  restarts hyprsunset with `systemd-run` instead of `uwsm app -t service`:
+  uwsm left Omarchy after 4.6.1 (omacom/omarchy#22226), so a fresh install
+  has none. It also waits for the old hyprsunset to exit first. Otherwise
+  Hyprland can refuse the new one ("A CTM manager is already running"), which
+  happened in 3 of 5 runs in a 4.6.1 VM.
 - **omapin v0.5.0** (was v0.4.3): the dialog can save a key's passphrase in
   the keyring, off until turned on in the prompt. Passphrases
   `pinentry-gnome3` saved there are now used without a prompt;

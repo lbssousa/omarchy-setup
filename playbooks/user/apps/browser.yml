@@ -41,7 +41,7 @@
          | selectattr('key', 'in', apps.browser.installed) | list }}
 
   tasks:
-    - name: "Seed ~/.config/{{ item.value.flags_file }} from Omarchy's chromium-flags.conf"
+    - name: Seed each installed Chromium-family browser's flags file from Omarchy's chromium-flags.conf
       ansible.builtin.copy:
         src: "{{ chromium_flags_src }}"
         dest: "{{ target_home }}/.config/{{ item.value.flags_file }}"
@@ -54,7 +54,7 @@
       when: item.key in apps.browser.installed
       register: chromium_flags_seeded
 
-    - name: "Remove ~/.config/{{ item.value.flags_file }} when {{ item.value.label }} isn't installed"
+    - name: Remove the flags file of each Chromium-family browser that isn't installed
       ansible.builtin.file:
         path: "{{ target_home }}/.config/{{ item.value.flags_file }}"
         state: absent

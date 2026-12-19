@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **omarchy-multiuser v0.20.0** (was v0.19.2): coming back to your own
+  desktop through greetd's login screen (after *Switch user*) asks for the
+  password once. Root unlocks it from the login screen's PAM stack, only
+  after the right password and never for the automatic login.
+
 - **The Goodix 538d libfprint survives Omarchy's fingerprint setup.** The
   fork is now packaged as `libfprint-goodix538d` (was `libfprint-git`,
   epoch 2): `omarchy-setup-security-fingerprint` reinstalls the omarchy

@@ -506,7 +506,7 @@ unprivileged_build: setpriv --inh-caps=-all --ambient-caps=-all --
 # the same release tag, which may be ahead of the commit verified there.
 omapin_repo: https://github.com/lbssousa/omapin.git
 # Pinned to a release tag, never a branch. Bump this to deploy a new release.
-omapin_ref: v0.5.0
+omapin_ref: v0.6.0
 omapin_checkout_dir: "{{ target_home }}/src/omapin"
 # Tag GPG signature verification (git verify-tag) is off by default so a
 # default install doesn't require the Yubikey's OpenPGP key in your keyring

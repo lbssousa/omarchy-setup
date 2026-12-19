@@ -7,8 +7,8 @@
 # supported (see webapps in group_vars/all/main.yml for the fields). pwa:
 # Chrome's own installability check (2026-11-12, signed out) passed for
 # YouTube, Teams, Maps and Messages. Photos' policy install (2026-11-12,
-# signed in) got its manifest and icons, the real PWA; WhatsApp's needs its
-# pwa_install_url (2026-12-19: web.whatsapp.com redirected to /login/). The
+# signed in) got its manifest and icons, the real PWA; WhatsApp's does when
+# the profile is signed in to WhatsApp Web (2026-12-19). The
 # PWA policy reaches every Chrome profile; the other profiles' shortcuts are
 # hidden from the launcher (user/apps/webapps.yml). icon: the name Omarchy's icon sets draw (`omarchy icons set`).
 webapps:
@@ -25,15 +25,14 @@ webapps:
     keybind: "SUPER + SHIFT + Y"
   - label: WhatsApp
     desktop_name: WhatsApp Web
-    # Chrome names its shortcut just WhatsApp, not the manifest's WhatsApp Web.
-    manifest_hint: WhatsApp
+    # No pwa_install_url: signed in, the service worker's /login/ is a bare
+    # hand-off page (title WhatsApp, no manifest link) that moves on to / by
+    # script, so installing from it leaves a manifest-less app scoped to
+    # /login/ in a minimal-ui window. / carries the manifest; signed out it
+    # redirects to /login/ and Chrome keeps a placeholder until signed in.
     url: https://web.whatsapp.com
     pwa: true
     icon: whatsapp
-    # Without a session cookie (as the policy installer fetches it),
-    # web.whatsapp.com redirects to /login/, leaving only a placeholder app
-    # that starts at /login/. /login/ itself serves the manifest (start_url /).
-    pwa_install_url: https://web.whatsapp.com/login/
     container: Facebook
     keybind: "SUPER + SHIFT + ALT + G"
   - label: Microsoft Teams

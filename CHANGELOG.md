@@ -34,11 +34,12 @@
   staying on "Checking...". While waiting for the touch, the dialog shows
   just a key icon, as in omacom/omarchy#16094; a custom `cue_prompt` is no
   longer read.
-- **WhatsApp is a real PWA again.** Its policy installs from
-  `https://web.whatsapp.com/login/` (new `pwa_install_url`): the bare host
-  redirects there without a session, which left only a placeholder app with
-  no manifest, starting at `/login/`. Chrome names the real app's shortcut
-  just `WhatsApp` (now its `manifest_hint`).
+- **WhatsApp is a real PWA again.** The `pwa_install_url` of the previous
+  fix (`https://web.whatsapp.com/login/`) is gone: signed in, that page is a
+  hand-off without a manifest, which left an app scoped to `/login/` that
+  opened in a minimal-ui window. The policy installs from
+  `https://web.whatsapp.com` again; the profile must be signed in to
+  WhatsApp Web for Chrome to read its manifest.
 - **Each PWA shows once in the launcher.** The PWA policy reaches every
   Chrome profile; the other profiles' shortcuts for the same web apps are now
   hidden (`NoDisplay=true`).

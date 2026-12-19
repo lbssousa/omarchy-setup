@@ -434,7 +434,7 @@ features:
   - id: libfprint
     group: hardware
     title: Goodix 538d fingerprint reader
-    effect: modifies libfprint (goodix538d fork); adds a desync watchdog and a pacman hook that pins the fork
+    effect: modifies libfprint (goodix538d fork, packaged as libfprint-goodix538d); adds a desync watchdog
     phases: [system]
     default: true
     revert: false

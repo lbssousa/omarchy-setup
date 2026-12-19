@@ -13,20 +13,22 @@
 # installed into /usr like the official one, so nothing needs
 # LD_LIBRARY_PATH.
 #
-# The package is called libfprint-git so that Omarchy's
-# omarchy-setup-security-fingerprint, which tests `pacman -Q libfprint-git`,
-# finds it installed and leaves it alone (epoch 2 outranks the omarchy
-# repo's libfprint-git).
+# The package is called libfprint-goodix538d, not libfprint-git: Omarchy's
+# omarchy-setup-security-fingerprint reinstalls the omarchy repo's
+# libfprint-git whenever libfprint-2.so.2 belongs to a package named
+# libfprint or libfprint-git, whatever its version, and leaves any other
+# owner alone. Builds up to v1.94.100-goodix538d.2-1 were named
+# libfprint-git (epoch 2), and that setup swapped them out; the conflict
+# above replaces them on the next run.
 #
-# Rebuilds only when the installed libfprint-git doesn't match
-# the version derived from libfprint_ref. A later `pacman -Syu` never
-# swaps it for the official package (it provides libfprint); bump
-# libfprint_ref and rerun to move to a newer fork release.
+# No repository has a package by this name, so neither `pacman -Syu` nor
+# a channel switch's `pacman -Syyuu` swaps it for another build: they
+# leave foreign packages alone. The pre-refresh-pacman hook that added
+# `IgnorePkg = libfprint-git` for the old name is removed.
 #
-# Epoch 2 doesn't survive a channel switch, whose `pacman -Syyuu` takes the
-# repo's version even when it's lower. A pre-refresh-pacman hook
-# (files/pacman-ignore-libfprint.sh) adds IgnorePkg to the pacman.conf that
-# switch has just rewritten. IgnorePkg doesn't get in the way of `pacman -U`.
+# Rebuilds only when the installed package doesn't match the version
+# derived from libfprint_ref; bump libfprint_ref and rerun to move to a
+# newer fork release.
 #
 # The driver's SIGFM matcher is self-contained C since
 # v1.94.10-goodix538d.2 (earlier builds vendored and statically linked
@@ -47,8 +49,8 @@
   tags: [libfprint]
 
   tasks:
-    - name: Find the installed libfprint-git version
-      ansible.builtin.command: pacman -Q libfprint-git
+    - name: Find the installed {{ libfprint_pkgname }} version
+      ansible.builtin.command: pacman -Q {{ libfprint_pkgname }}
       register: libfprint_installed
       changed_when: false
       failed_when: false
@@ -57,9 +59,10 @@
       ansible.builtin.set_fact:
         libfprint_pkg_current: >-
           {{ libfprint_installed.rc == 0
-             and libfprint_installed.stdout.split()[1] == libfprint_epoch ~ ':' ~ libfprint_pkgver ~ '-' ~ libfprint_pkgrel }}
+             and libfprint_installed.stdout.split()[0] == libfprint_pkgname
+             and libfprint_installed.stdout.split()[1] == libfprint_pkgver ~ '-' ~ libfprint_pkgrel }}
 
-    - name: Build and install the libfprint-git package (this fork)
+    - name: Build and install the {{ libfprint_pkgname }} package (this fork)
       when: not libfprint_pkg_current
       block:
         - name: Install the build dependencies
@@ -102,17 +105,12 @@
             - reload udev rules
             - restart fprintd
 
-    - name: Create ~/.config/omarchy/hooks/pre-refresh-pacman.d
+    - name: Remove the hook that pinned the old libfprint-git name
+      # The package was named libfprint-git until v1.94.100-goodix538d.2-1;
+      # under its own name no update swaps it, so the pin is moot.
       ansible.builtin.file:
-        path: "{{ libfprint_refresh_hook_dir }}"
-        state: directory
-        mode: "0755"
-
-    - name: Install the hook that keeps this package through a channel switch
-      ansible.builtin.copy:
-        src: pacman-ignore-libfprint.sh
-        dest: "{{ libfprint_refresh_hook_dir }}/ignore-libfprint"
-        mode: "0755"
+        path: "{{ libfprint_refresh_hook_dir }}/ignore-libfprint"
+        state: absent
 
     - name: Host configuration (privileged)
       become: true

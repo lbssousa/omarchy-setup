@@ -65,7 +65,8 @@ their own user phase; the system phase follows the administrator's.
   phase, a user in the `wheel` group. Other users need not be: their part is
   the user phase only.
 - The libfprint playbook builds with `makepkg` on the host (no container);
-  it replaces the official `libfprint`/`libfprint-git` via `pacman -U`.
+  it installs `libfprint-goodix538d` with `pacman -U`, replacing the
+  official `libfprint`/`libfprint-git`.
 
 Neither `just` nor `ansible` need to be pre-installed: `./bootstrap.sh`
 installs `just`; `just setup` then installs `ansible` and the

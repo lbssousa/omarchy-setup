@@ -15,10 +15,15 @@
   username prompt gets a plain text field instead of a password field, and
   secret fields say what they want (Enter password, Enter passphrase)
   instead of "Enter response".
-- **omapin v0.5.0** (was v0.4.3): the dialog can save a key's passphrase in
-  the keyring, off until turned on in the prompt. Passphrases
-  `pinentry-gnome3` saved there are now used without a prompt;
-  `no-allow-external-cache` in `~/.gnupg/gpg-agent.conf` turns both off.
+- **omapin v0.6.0** (was v0.4.3): every dialog has the polkit agent's
+  anatomy, as in omaskpass: gpg-agent's description goes in the title pill
+  over a one-row card, with its error in red. Enter no longer confirms a
+  confirmation by itself, an eye in the field shows what's typed, and the
+  save option reads "Save in keyring" in the shell's language. The dialog
+  can save a key's passphrase in the keyring, off until turned on in the
+  prompt. Passphrases `pinentry-gnome3` saved there are now used without a
+  prompt; `no-allow-external-cache` in `~/.gnupg/gpg-agent.conf` turns both
+  off.
 - **polkit-omarchy v0.6.0** (was v0.5.0): with a security key that asks for a
   PIN, a second attempt after a wrong password shows the key instead of
   staying on "Checking...". While waiting for the touch, the dialog shows

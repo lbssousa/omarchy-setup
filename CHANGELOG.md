@@ -10,6 +10,11 @@
   `just apply libfprint` replaces the old package. The pre-refresh-pacman
   hook that pinned `libfprint-git` through a channel switch is removed: no
   repository has a package by the new name.
+- **omaskpass v0.6.1** (was v0.5.0): every dialog has the polkit agent's
+  anatomy, with a translated title pill over a one-row card. Git's HTTPS
+  username prompt gets a plain text field instead of a password field, and
+  secret fields say what they want (Enter password, Enter passphrase)
+  instead of "Enter response".
 - **omapin v0.5.0** (was v0.4.3): the dialog can save a key's passphrase in
   the keyring, off until turned on in the prompt. Passphrases
   `pinentry-gnome3` saved there are now used without a prompt;

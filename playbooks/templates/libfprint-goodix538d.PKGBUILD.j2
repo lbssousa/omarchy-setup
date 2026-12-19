@@ -5,13 +5,16 @@
 # https://github.com/lbssousa/libfprint. Installs into /usr like the
 # official package and takes its place.
 #
-# Named libfprint-git on purpose: Omarchy's omarchy-setup-security-fingerprint
-# checks `pacman -Q libfprint-git` (which ignores provides=) and, when it
-# is missing, reinstalls Omarchy's libfprint-git over any other libfprint.
-# epoch=2 keeps this build above the omarchy repo's 1:1.94.100.r10...
-# so `pacman -Syu` never swaps it back.
-pkgname=libfprint-git
-epoch={{ libfprint_epoch }}
+# Not named libfprint or libfprint-git on purpose: Omarchy's
+# omarchy-setup-security-fingerprint looks up the owner of libfprint-2.so.2
+# and, when it is one of those two, runs `pacman -S libfprint-git`, which
+# puts the omarchy repo's build (no driver for this reader) in its place
+# whatever this package's version. Any other owner is left alone.
+# provides=libfprint still answers `pacman -Q libfprint` (which resolves
+# provides) and fprintd's dependency; conflicts=libfprint-git makes
+# `pacman -U --ask=4` remove Omarchy's build, or this package's own
+# earlier builds, which were named libfprint-git.
+pkgname={{ libfprint_pkgname }}
 pkgver={{ libfprint_pkgver }}
 pkgrel={{ libfprint_pkgrel }}
 pkgdesc='Library for fingerprint readers (lbssousa fork with the Goodix 538d driver)'
@@ -24,7 +27,7 @@ provides=(libfprint libfprint-2.so=2-64)
 # The official package plus the AUR packages that ship their own
 # libfprint-2.so (the libfprint-2-tod1-* driver plugins are not listed:
 # they sit on top of a libfprint and don't replace it).
-conflicts=(libfprint
+conflicts=(libfprint libfprint-git
   libfprint-tod libfprint-tod-git
   libfprint-acer-swift-1-git libfprint-crfpmoc-git libfprint-cs9711-git
   libfprint-cs9711-rebase-git libfprint-egis-0575 libfprint-egis0575

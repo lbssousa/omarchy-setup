@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **The Goodix 538d libfprint survives Omarchy's fingerprint setup.** The
+  fork is now packaged as `libfprint-goodix538d` (was `libfprint-git`,
+  epoch 2): `omarchy-setup-security-fingerprint` reinstalls the omarchy
+  repo's `libfprint-git`, which has no driver for the reader, whenever
+  `libfprint-2.so.2` belongs to a package of that name, whatever its version.
+  `just apply libfprint` replaces the old package. The pre-refresh-pacman
+  hook that pinned `libfprint-git` through a channel switch is removed: no
+  repository has a package by the new name.
 - **omapin v0.5.0** (was v0.4.3): the dialog can save a key's passphrase in
   the keyring, off until turned on in the prompt. Passphrases
   `pinentry-gnome3` saved there are now used without a prompt;

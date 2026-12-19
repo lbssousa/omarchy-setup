@@ -1195,8 +1195,8 @@ omarchy_plugins:
   # install.
   - name: Omaplug
     repo: https://github.com/fross100/omaplug.git
-    id: omaplug
-    ref: v1.7.0
+    id: io.github.fross100.omaplug
+    ref: v1.7.12
     section: right
     packages:
       - curl

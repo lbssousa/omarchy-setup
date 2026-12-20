@@ -2,13 +2,17 @@
 
 ## Unreleased
 
-- **omarchy-multiuser v0.21.0** (was v0.19.2): coming back to your own
+- **omarchy-multiuser v0.22.1** (was v0.19.2): coming back to your own
   desktop through greetd's login screen (after *Switch user*) asks for the
   password once. Root unlocks it from the login screen's PAM stack, only
   after the right password and never for the automatic login (v0.20.0).
   Resynced with Omarchy's `quattro`; its *Setup › Security › TPM* is an
   administrators' entry and refuses TPM2 disk unlock with more than one
   person, since turning it on replaces everyone's disk key (v0.21.0).
+  *System › Switch User* goes straight to the login screen (v0.22.0). The
+  login screen reads `greeter.d/hyprland.lua` again, so its scale is
+  pinned to `omarchy_greeter_monitor_scale` (100%) instead of Hyprland's
+  DPI-based one: `/etc/omarchy-multiuser` was root's alone (v0.22.1).
 
 - **The Goodix 538d libfprint survives Omarchy's fingerprint setup.** The
   fork is now packaged as `libfprint-goodix538d` (was `libfprint-git`,

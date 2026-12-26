@@ -63,9 +63,19 @@ EOF
 # this script runs as the oneshot nightlight-solar-sync.service, systemd kills
 # the relaunch along with the service as soon as the script exits, leaving no
 # hyprsunset at all (and so no night light at sunset). A transient service
-# unit is started synchronously and lives outside this service.
+# unit is started synchronously and lives outside this service. Straight from
+# systemd-run, as `uwsm app -t service` did: uwsm left Omarchy after 4.6.1, and
+# its replacement, omarchy-launch-app, runs the app in a scope in the
+# foreground, which would keep this script from ever ending.
 pkill -x hyprsunset || true
-uwsm app -t service -- hyprsunset
+# Until the old one is gone, Hyprland refuses a new one ("A CTM manager is
+# already running"), and the new one exits. Wait for it, 5 s at most.
+for _ in $(seq 50); do
+  pgrep -x hyprsunset >/dev/null || break
+  sleep 0.1
+done
+systemd-run --user --quiet --collect --slice=app-graphical.slice \
+  --unit="hyprsunset-solar-$(date +%s)" -- hyprsunset
 
 # hyprsunset switches profiles on its own and tells nobody, so the shell's
 # night light indicator would keep showing the old state. Refresh it a few

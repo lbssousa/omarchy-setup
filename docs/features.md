@@ -204,6 +204,8 @@ Default app: default handler for magnet links (x-scheme-handler/magnet).
 
 | Option | Source | Notes |
 |---|---|---|
+| OBS Studio ★ | pacman `obs-studio` |  |
+| OBS Studio | flatpak `com.obsproject.Studio` |  |
 | ArtCraft: FilmCraft, EffectCraft | bundle `artcraft-launcher` | early alpha; the apps are picked in the ArtCraft Launcher, which installs them as host Flatpaks (its sandbox may talk to org.freedesktop.Flatpak) |
 
 ### Editors
